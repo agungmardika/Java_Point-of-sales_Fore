@@ -1,9 +1,11 @@
 package com.pos.admin.view;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.pos.core.config.DatabaseConfig;
 import com.pos.ui.theme.POSTheme;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -29,13 +31,12 @@ public class DatabaseSettingsDialog extends JDialog {
     private final JTextField txtDbName = new JTextField(18);
     private final JTextField txtUser = new JTextField(18);
     private final JPasswordField txtPass = new JPasswordField(18);
-    private final JCheckBox chkUseMySql = new JCheckBox("Prioritaskan koneksi MySQL (XAMPP / MariaDB)");
+    private final JCheckBox chkUseMySql = new JCheckBox("Prioritaskan koneksi MySQL (Docker / XAMPP)");
     private final JLabel lblStatus = new JLabel();
 
     public DatabaseSettingsDialog(Window owner, Runnable onConnectionChanged) {
         super(owner, "Konfigurasi Koneksi Database POS", ModalityType.APPLICATION_MODAL);
-        setSize(480, 390);
-        setLocationRelativeTo(owner);
+        setResizable(false);
         setLayout(new BorderLayout());
         getContentPane().setBackground(Color.WHITE);
 
@@ -60,6 +61,14 @@ public class DatabaseSettingsDialog extends JDialog {
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);
         form.setBorder(BorderFactory.createEmptyBorder(16, 20, 10, 20));
+
+        POSTheme.styleInput(txtHost, "localhost");
+        POSTheme.styleInput(txtPort, "3306");
+        POSTheme.styleInput(txtDbName, "db_pos_app");
+        POSTheme.styleInput(txtUser, "root");
+        POSTheme.styleInput(txtPass, "Masukkan password (Docker: root)");
+        txtPass.putClientProperty(FlatClientProperties.STYLE,
+                "showRevealButton:true; " + POSTheme.STYLE_INPUT);
 
         txtHost.setText(DatabaseConfig.getHost());
         txtPort.setText(DatabaseConfig.getPort());
@@ -126,6 +135,11 @@ public class DatabaseSettingsDialog extends JDialog {
         add(header, BorderLayout.NORTH);
         add(form, BorderLayout.CENTER);
         add(footer, BorderLayout.SOUTH);
+
+        pack();
+        setMinimumSize(new Dimension(500, Math.max(460, getHeight())));
+        setSize(Math.max(500, getWidth()), Math.max(460, getHeight()));
+        setLocationRelativeTo(owner);
     }
 
     private void addRow(JPanel panel, GridBagConstraints gbc, int row, String label, java.awt.Component comp) {
