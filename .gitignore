@@ -1,0 +1,31 @@
+# Maven & Java Build Outputs
+target/
+build/
+dist/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE & Editor Metadata
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/private/
+
+# Runtime Local Data & DB Credentials
+data/*.ser
+data/db_config.properties
+*.log
+hs_err_pid*
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
