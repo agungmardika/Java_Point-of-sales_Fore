@@ -14,8 +14,8 @@ public final class AppConfig {
 
     public static final String BRAND_NAME = "Fore Coffee";
     public static final String BRAND_TAGLINE = "Grind The Essentials";
-    public static final String APP_SUBTITLE = "Back-Office Admin — db_pos_app";
-    public static final String APP_VERSION = "v2.0.0 — Unified 3-Role POS (db_pos_app)";
+    public static final String APP_SUBTITLE = "Back-Office Admin";
+    public static final String APP_VERSION = "Fore Coffee POS";
 
     public static final String BRAND_ASSET_DIR = "assets/images/brand";
     public static final String IMAGE_STORAGE_DIR = "assets/images/menu";

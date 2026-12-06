@@ -393,8 +393,8 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         ModernToggleSwitch toggle = new ModernToggleSwitch(product.isAvailable(), null);
         toggle.setOnToggle(newState -> {
             if (productDAO.updateStockAvailability(product.getIdProduct(), newState)) {
-                logActivity("Toggle produk '" + product.getNamaProduk() + "' -> is_available = "
-                        + (newState ? "1 (TERSEDIA)" : "0 (TUTUP SEMENTARA)") + ".");
+                logActivity("Status '" + product.getNamaProduk() + "' diubah menjadi "
+                        + (newState ? "TERSEDIA" : "STOK HABIS") + ".");
                 notifyToast(product.getNamaProduk() + " -> " + (newState ? "TERSEDIA" : "STOK HABIS"),
                         newState ? ToastBanner.Type.SUCCESS : ToastBanner.Type.WARNING);
                 renderStockCards();

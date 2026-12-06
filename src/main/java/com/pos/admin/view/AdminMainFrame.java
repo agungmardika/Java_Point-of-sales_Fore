@@ -37,6 +37,7 @@ public class AdminMainFrame extends JFrame {
     public static final String VIEW_CASHIER = "CASHIER";
 
     private final User currentAdmin;
+    private final boolean exitOnClose;
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel contentArea = new JPanel(cardLayout);
 
@@ -50,10 +51,15 @@ public class AdminMainFrame extends JFrame {
     private String currentViewKey = VIEW_DASHBOARD;
 
     public AdminMainFrame(User currentAdmin) {
-        this.currentAdmin = currentAdmin;
+        this(currentAdmin, true);
+    }
 
-        setTitle(AppConfig.BRAND_NAME + " — Admin Back-Office (" + currentAdmin.getNamaLengkap() + ")");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    public AdminMainFrame(User currentAdmin, boolean exitOnClose) {
+        this.currentAdmin = currentAdmin;
+        this.exitOnClose = exitOnClose;
+
+        setTitle(AppConfig.BRAND_NAME + " — Admin Back-Office");
+        setDefaultCloseOperation(exitOnClose ? JFrame.EXIT_ON_CLOSE : JFrame.DISPOSE_ON_CLOSE);
         setSize(1340, 810);
         setMinimumSize(new Dimension(1140, 680));
         setLocationRelativeTo(null);
@@ -68,7 +74,7 @@ public class AdminMainFrame extends JFrame {
         rightMain.add(buildTopHeader(), BorderLayout.NORTH);
 
         contentArea.setOpaque(false);
-        contentArea.setBorder(BorderFactory.createEmptyBorder(16, 22, 20, 22));
+        contentArea.setBorder(BorderFactory.createEmptyBorder(20, 26, 24, 26));
         initFeaturePanels();
         rightMain.add(contentArea, BorderLayout.CENTER);
 
@@ -107,12 +113,12 @@ public class AdminMainFrame extends JFrame {
         brandBox.setLayout(new BoxLayout(brandBox, BoxLayout.Y_AXIS));
         brandBox.setBorder(BorderFactory.createEmptyBorder(0, 8, 22, 8));
 
-        JLabel badge = new JLabel("BACK-OFFICE ADMIN • db_pos_app");
+        JLabel badge = new JLabel("ADMIN BACK-OFFICE");
         badge.setFont(POSTheme.fontBold(10));
         badge.setForeground(new Color(148, 214, 134));
 
         JLabel brandName = new JLabel(AppConfig.BRAND_NAME);
-        brandName.setFont(POSTheme.fontBold(19));
+        brandName.setFont(POSTheme.fontBold(20));
         brandName.setForeground(Color.WHITE);
 
         brandBox.add(badge);
@@ -125,11 +131,11 @@ public class AdminMainFrame extends JFrame {
 
         addNavButton(navList, VIEW_DASHBOARD, "Dashboard & Laporan");
         navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_MENU, "Menu, Varian S/R/L & Kategori");
+        addNavButton(navList, VIEW_MENU, "Manajemen Menu");
         navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_STOCK, "Toggle Stok Real-Time");
+        addNavButton(navList, VIEW_STOCK, "Kontrol Stok");
         navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_CASHIER, "Kelola Akun Kasir");
+        addNavButton(navList, VIEW_CASHIER, "Akun Kasir");
 
         JPanel topSection = new JPanel(new BorderLayout());
         topSection.setOpaque(false);
@@ -251,20 +257,20 @@ public class AdminMainFrame extends JFrame {
 
         switch (viewKey) {
             case VIEW_DASHBOARD -> {
-                lblPageTitle.setText("Dashboard Omzet & Filter Laporan");
-                lblPageSubtitle.setText("Analitik pendapatan berdasarkan view v_laporan_penjualan, grafik tren, dan ekspor CSV/PDF");
+                lblPageTitle.setText("Dashboard & Laporan Penjualan");
+                lblPageSubtitle.setText("Ringkasan omzet, tren harian, produk terlaris, dan ekspor laporan");
             }
             case VIEW_MENU -> {
-                lblPageTitle.setText("Manajemen Menu, Varian Ukuran (S/R/L) & Kategori");
-                lblPageSubtitle.setText("Kelola produk, stok awal, harga varian SMALL/REGULAR/LARGE, urutan kategori, dan foto menu");
+                lblPageTitle.setText("Manajemen Menu & Kategori");
+                lblPageSubtitle.setText("Kelola produk, varian ukuran, harga, urutan kategori, dan foto menu");
             }
             case VIEW_STOCK -> {
-                lblPageTitle.setText("Kontrol Stok & Toggle Ketersediaan Real-Time");
-                lblPageSubtitle.setText("Ubah jumlah stok, sakelar produk (is_available), maupun ukuran cup per varian secara instan");
+                lblPageTitle.setText("Kontrol Stok Real-Time");
+                lblPageSubtitle.setText("Perbarui jumlah stok dan ketersediaan produk atau varian secara instan");
             }
             case VIEW_CASHIER -> {
                 lblPageTitle.setText("Manajemen Akun Kasir");
-                lblPageSubtitle.setText("Kelola akun role KASIR (password_hash SHA-256) & soft delete is_active agar riwayat order aman");
+                lblPageSubtitle.setText("Kelola akun petugas kasir, pengaturan kata sandi, dan status akses");
             }
         }
 
@@ -285,11 +291,11 @@ public class AdminMainFrame extends JFrame {
 
     private void updateDbBadgeAndStockCounter() {
         if (DatabaseConfig.isUsingMySql()) {
-            lblDbModeBadge.setText("\u25CF MySQL: " + DatabaseConfig.getDatabase());
+            lblDbModeBadge.setText("\u25CF MySQL Terhubung");
             lblDbModeBadge.setBackground(POSTheme.SUCCESS_SOFT);
             lblDbModeBadge.setForeground(POSTheme.PALETTE_EMERALD);
         } else {
-            lblDbModeBadge.setText("\u25CF Mode Lokal (db_pos_app)");
+            lblDbModeBadge.setText("\u25CF Penyimpanan Lokal");
             lblDbModeBadge.setBackground(POSTheme.INFO_SOFT);
             lblDbModeBadge.setForeground(POSTheme.PALETTE_TEAL);
         }
@@ -304,8 +310,8 @@ public class AdminMainFrame extends JFrame {
         JButton stockBtn = navButtons.get(VIEW_STOCK);
         if (stockBtn != null) {
             stockBtn.setText(outCount > 0
-                    ? "Toggle Stok Real-Time  (" + outCount + " Habis)"
-                    : "Toggle Stok Real-Time");
+                    ? "Kontrol Stok  (" + outCount + " Habis)"
+                    : "Kontrol Stok");
         }
     }
 
@@ -320,7 +326,7 @@ public class AdminMainFrame extends JFrame {
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);
         if (confirm == JOptionPane.YES_OPTION) {
-            new AdminLoginFrame().setVisible(true);
+            new AdminLoginFrame(exitOnClose).setVisible(true);
             dispose();
         }
     }

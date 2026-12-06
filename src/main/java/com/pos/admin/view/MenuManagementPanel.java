@@ -79,7 +79,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
     private final JTextField txtMenuName = new JTextField();
     private final JSpinner spnStok = new JSpinner(new SpinnerNumberModel(20, 0, 9999, 1));
     private final JTextArea txtDescription = new JTextArea(2, 20);
-    private final JCheckBox chkAvailable = new JCheckBox("Produk Aktif / Tersedia (is_available = 1)", true);
+    private final JCheckBox chkAvailable = new JCheckBox("Produk Tersedia", true);
 
     private final JCheckBox chkUseSmall = new JCheckBox("SMALL", false);
     private final JTextField txtPriceSmall = new JTextField();
@@ -108,7 +108,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
     private final JLabel lblCatFormTitle = new JLabel("Tambah Kategori Baru");
     private final JTextField txtCatName = new JTextField();
     private final JSpinner spnCatUrutan = new JSpinner(new SpinnerNumberModel(1, 0, 999, 1));
-    private final JCheckBox chkCatActive = new JCheckBox("Kategori Tampil di Katalog (is_active = 1)", true);
+    private final JCheckBox chkCatActive = new JCheckBox("Tampilkan di Katalog", true);
     private final JButton btnDeleteCategory;
 
     private boolean suppressFilterEvents = false;
@@ -145,7 +145,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
         btnDeleteMenu = POSTheme.createDangerButton("Hapus Menu");
 
         categoryTableModel = new DefaultTableModel(new String[]{
-            "ID", "Urutan", "Nama Kategori", "Jumlah Produk", "Status (is_active)"
+            "ID", "Urutan", "Nama Kategori", "Jumlah Produk", "Status"
         }, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -433,7 +433,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
         vg.insets = new Insets(3, 4, 3, 4);
         vg.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel varHeader = new JLabel("Varian Ukuran & Harga Rupiah INT (min. 1 ukuran)");
+        JLabel varHeader = new JLabel("Varian Ukuran & Harga (min. 1 ukuran)");
         varHeader.setFont(POSTheme.fontBold(12));
         varHeader.setForeground(POSTheme.PALETTE_EMERALD);
         vg.gridx = 0;
@@ -517,7 +517,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
         JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         searchRow.setOpaque(false);
         POSTheme.styleSearchField(txtSearchCategory, "Cari kategori langsung (ketik huruf)...");
-        searchRow.add(new JLabel("Live Search:"));
+        searchRow.add(new JLabel("Cari:"));
         searchRow.add(txtSearchCategory);
 
         JButton btnAddCat = POSTheme.createPrimaryButton("+ Kategori Baru");
@@ -588,7 +588,7 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
         chkCatActive.setFont(POSTheme.fontSemiBold(12));
         fields.add(chkCatActive, rowGbc(gbc, 4));
 
-        JLabel softDelHint = new JLabel("<html><i>Catatan ERD (ON DELETE RESTRICT): kategori yang masih memiliki produk cukup dinonaktifkan via is_active = 0.</i></html>");
+        JLabel softDelHint = new JLabel("<html><i>Kategori yang masih digunakan produk dapat dinonaktifkan tanpa menghapus data.</i></html>");
         softDelHint.setFont(POSTheme.fontRegular(11));
         softDelHint.setForeground(POSTheme.TEXT_SECONDARY);
         fields.add(softDelHint, rowGbc(gbc, 5));
@@ -1009,9 +1009,9 @@ public class MenuManagementPanel extends JPanel implements RefreshablePanel {
         int usedCount = categoryDAO.countProductsInCategory(editingCategoryId);
         if (usedCount > 0) {
             JOptionPane.showMessageDialog(this,
-                    "Sesuai aturan ERD (ON DELETE RESTRICT), kategori ini tidak dapat dihapus karena masih memiliki "
-                    + usedCount + " produk.\nSolusi: hilangkan centang 'Kategori Tampil di Katalog (is_active)' lalu klik Simpan.",
-                    "Proteksi Foreign Key (RESTRICT)", JOptionPane.WARNING_MESSAGE);
+                    "Kategori ini tidak dapat dihapus karena masih digunakan oleh "
+                    + usedCount + " produk.\nHilangkan centang 'Tampilkan di Katalog' lalu klik Simpan untuk menonaktifkannya.",
+                    "Kategori Sedang Digunakan", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String delCat = txtCatName.getText();

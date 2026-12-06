@@ -65,9 +65,9 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
     private final JTextField txtUsername = new JTextField();
     private final JPasswordField txtPassword = new JPasswordField();
     private final JPasswordField txtConfirmPassword = new JPasswordField();
-    private final JLabel lblPassHint = new JLabel("Password Awal (disimpan SHA-256) *");
+    private final JLabel lblPassHint = new JLabel("Password Awal *");
     private final JLabel lblConfirmHint = new JLabel("Konfirmasi Password *");
-    private final JCheckBox chkActive = new JCheckBox("Akun Kasir Aktif (is_active = 1)", true);
+    private final JCheckBox chkActive = new JCheckBox("Akun Kasir Aktif", true);
 
     private final JButton btnResetPassword;
     private final JButton btnToggleQuickStatus;
@@ -235,7 +235,7 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
         chkActive.setFont(POSTheme.fontSemiBold(12));
         fields.add(chkActive, row(gbc, r++));
 
-        JLabel softNote = new JLabel("<html><i>Sesuai Kamus Data: nonaktifkan kasir (is_active = 0) agar nama kasir tetap utuh di histori transaksi & struk lama.</i></html>");
+        JLabel softNote = new JLabel("<html><i>Nonaktifkan akun untuk mencabut akses kasir tanpa menghapus riwayat transaksi.</i></html>");
         softNote.setFont(POSTheme.fontRegular(11));
         softNote.setForeground(POSTheme.TEXT_SECONDARY);
         fields.add(softNote, row(gbc, r));
@@ -359,7 +359,7 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
         txtConfirmPassword.setText("");
         txtPassword.setEnabled(true);
         txtConfirmPassword.setEnabled(true);
-        lblPassHint.setText("Password Awal (disimpan SHA-256) *");
+        lblPassHint.setText("Password Awal *");
         lblConfirmHint.setText("Konfirmasi Password *");
         chkActive.setSelected(true);
 
@@ -461,7 +461,7 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
             "Konfirmasi password baru:", pf2
         };
         int option = JOptionPane.showConfirmDialog(this, message,
-                "Reset Password Kasir (SHA-256)", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                "Reset Password Kasir", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (option == JOptionPane.OK_OPTION) {
             String p1 = new String(pf1.getPassword());
             String p2 = new String(pf2.getPassword());
@@ -501,8 +501,8 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
         String delUser = txtUsername.getText();
         String warnText = selectedHandledTxCount > 0
                 ? "Kasir '" + txtFullName.getText() + "' tercatat menangani " + selectedHandledTxCount + " transaksi.\n"
-                  + "Sesuai Kamus Data, disarankan memakai Soft Delete (is_active = 0) agar nama kasir tetap terbaca.\n\n"
-                  + "Tetap hapus permanen? (orders.id_kasir akan menjadi NULL — ON DELETE SET NULL)"
+                  + "Disarankan menonaktifkan akun saja agar nama kasir tetap tercatat di histori transaksi.\n\n"
+                  + "Tetap hapus akun ini secara permanen?"
                 : "Yakin ingin menghapus akun kasir '" + txtFullName.getText() + "' (@" + delUser + ")?";
 
         int confirm = JOptionPane.showConfirmDialog(this, warnText,
@@ -537,7 +537,7 @@ public class CashierAccountPanel extends JPanel implements RefreshablePanel {
                 return;
             }
             if (userDAO.resetPassword(currentAdmin.getIdUser(), p1)) {
-                notifyToast("Password Admin berhasil diperbarui (SHA-256).", ToastBanner.Type.SUCCESS);
+                notifyToast("Password Admin berhasil diperbarui.", ToastBanner.Type.SUCCESS);
             }
         }
     }

@@ -41,12 +41,18 @@ public class AdminLoginFrame extends JFrame {
     private final JPasswordField txtPassword = new JPasswordField();
     private final JLabel lblError = new JLabel(" ");
     private final JLabel lblDbBadge = new JLabel();
+    private final boolean exitOnClose;
     private char defaultEchoChar;
 
     public AdminLoginFrame() {
-        setTitle(AppConfig.BRAND_NAME + " — Login Admin Back-Office");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(940, 580);
+        this(true);
+    }
+
+    public AdminLoginFrame(boolean exitOnClose) {
+        this.exitOnClose = exitOnClose;
+        setTitle(AppConfig.BRAND_NAME + " — Admin Back-Office");
+        setDefaultCloseOperation(exitOnClose ? JFrame.EXIT_ON_CLOSE : JFrame.DISPOSE_ON_CLOSE);
+        setSize(960, 600);
         setMinimumSize(new Dimension(860, 540));
         setLocationRelativeTo(null);
 
@@ -85,7 +91,7 @@ public class AdminLoginFrame extends JFrame {
         content.setOpaque(false);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        JLabel rolePill = new JLabel("  ROLE: ADMIN BACK-OFFICE • db_pos_app  ");
+        JLabel rolePill = new JLabel("  ADMIN BACK-OFFICE  ");
         rolePill.setOpaque(true);
         rolePill.setBackground(POSTheme.PALETTE_EMERALD);
         rolePill.setForeground(Color.WHITE);
@@ -93,11 +99,11 @@ public class AdminLoginFrame extends JFrame {
         rolePill.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 
         JLabel brandTitle = new JLabel(AppConfig.BRAND_NAME);
-        brandTitle.setFont(POSTheme.fontBold(30));
+        brandTitle.setFont(POSTheme.fontBold(32));
         brandTitle.setForeground(Color.WHITE);
 
-        JLabel subtitle = new JLabel("<html>Sistem Manajemen Terpusat untuk Menu & Varian S/R/L,<br>"
-                + "Stok Real-Time, Akun Kasir, serta Analitik Omzet & Laporan.</html>");
+        JLabel subtitle = new JLabel("<html>Manajemen terpusat untuk katalog menu, kontrol stok real-time,<br>"
+                + "pengelolaan kasir, serta analitik omzet harian.</html>");
         subtitle.setFont(POSTheme.fontRegular(14));
         subtitle.setForeground(new Color(220, 232, 224));
 
@@ -108,20 +114,20 @@ public class AdminLoginFrame extends JFrame {
         content.add(subtitle);
         content.add(Box.createVerticalStrut(32));
 
-        content.add(createFeatureBullet("CRUD Menu, Kategori (Urutan), Varian S/R/L & Gambar"));
+        content.add(createFeatureBullet("Kelola Menu, Kategori & Varian Ukuran"));
         content.add(Box.createVerticalStrut(10));
-        content.add(createFeatureBullet("Toggle Stok & Ketersediaan Per Ukuran Real-Time"));
+        content.add(createFeatureBullet("Kontrol Stok & Ketersediaan Real-Time"));
         content.add(Box.createVerticalStrut(10));
-        content.add(createFeatureBullet("Kelola Akun Kasir (SHA-256 & Soft Delete is_active)"));
+        content.add(createFeatureBullet("Manajemen Akun & Akses Kasir"));
         content.add(Box.createVerticalStrut(10));
-        content.add(createFeatureBullet("Dashboard Omzet (v_laporan_penjualan) & Ekspor CSV/PDF"));
+        content.add(createFeatureBullet("Dashboard Omzet & Ekspor Laporan CSV / PDF"));
 
-        JPanel bottomInfo = new JPanel(new BorderLayout(0, 8));
+        JPanel bottomInfo = new JPanel(new BorderLayout(0, 10));
         bottomInfo.setOpaque(false);
 
         lblDbBadge.setFont(POSTheme.fontSemiBold(12));
 
-        JButton btnConfigDb = new JButton("Konfigurasi Database db_pos_app");
+        JButton btnConfigDb = new JButton("Pengaturan Database");
         btnConfigDb.setFont(POSTheme.fontSemiBold(12));
         btnConfigDb.setForeground(Color.WHITE);
         btnConfigDb.setBackground(POSTheme.PALETTE_OLIVE);
@@ -156,31 +162,31 @@ public class AdminLoginFrame extends JFrame {
         wrapper.setBackground(POSTheme.BG_APP);
         wrapper.setBorder(BorderFactory.createEmptyBorder(28, 36, 28, 36));
 
-        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(), 22, POSTheme.PALETTE_EMERALD);
-        card.setBorder(BorderFactory.createEmptyBorder(30, 32, 28, 32));
-        card.setPreferredSize(new Dimension(390, 440));
+        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(), 16, POSTheme.PALETTE_EMERALD);
+        card.setBorder(BorderFactory.createEmptyBorder(34, 34, 32, 34));
+        card.setPreferredSize(new Dimension(400, 410));
 
         JPanel box = new JPanel();
         box.setOpaque(false);
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
 
-        JLabel welcome = new JLabel("Masuk sebagai Admin");
-        welcome.setFont(POSTheme.fontBold(22));
+        JLabel welcome = new JLabel("Masuk ke Admin");
+        welcome.setFont(POSTheme.fontBold(24));
         welcome.setForeground(POSTheme.TEXT_PRIMARY);
         welcome.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel hint = new JLabel("Masukkan kredensial Administrator Back-Office Anda");
+        JLabel hint = new JLabel("Masukkan akun administrator Anda untuk melanjutkan");
         hint.setFont(POSTheme.fontRegular(13));
         hint.setForeground(POSTheme.TEXT_SECONDARY);
         hint.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel lblUser = new JLabel("Username Admin");
+        JLabel lblUser = new JLabel("Username");
         lblUser.setFont(POSTheme.fontSemiBold(13));
         lblUser.setForeground(POSTheme.TEXT_PRIMARY);
         lblUser.setAlignmentX(LEFT_ALIGNMENT);
 
-        POSTheme.styleTextField(txtUsername, "Masukkan username (contoh: admin)");
-        txtUsername.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        POSTheme.styleTextField(txtUsername, "Masukkan username");
+        txtUsername.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         txtUsername.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel lblPass = new JLabel("Password");
@@ -190,7 +196,7 @@ public class AdminLoginFrame extends JFrame {
 
         txtPassword.setFont(POSTheme.fontRegular(13));
         txtPassword.putClientProperty("JTextField.placeholderText", "Masukkan password");
-        txtPassword.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        txtPassword.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         txtPassword.setAlignmentX(LEFT_ALIGNMENT);
         defaultEchoChar = txtPassword.getEchoChar();
 
@@ -206,44 +212,32 @@ public class AdminLoginFrame extends JFrame {
         lblError.setForeground(POSTheme.DANGER);
         lblError.setAlignmentX(LEFT_ALIGNMENT);
 
-        JButton btnLogin = POSTheme.createPrimaryButton("Masuk ke Back-Office");
+        JButton btnLogin = POSTheme.createPrimaryButton("Masuk");
         btnLogin.setFont(POSTheme.fontBold(14));
-        btnLogin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        btnLogin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         btnLogin.setAlignmentX(LEFT_ALIGNMENT);
         btnLogin.addActionListener(e -> attemptLogin());
 
         txtUsername.addActionListener(e -> txtPassword.requestFocusInWindow());
         txtPassword.addActionListener(e -> attemptLogin());
 
-        JButton btnDemoFill = POSTheme.createSecondaryButton("Isi Cepat Akun Demo (admin / admin123)");
-        btnDemoFill.setFont(POSTheme.fontRegular(12));
-        btnDemoFill.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        btnDemoFill.setAlignmentX(LEFT_ALIGNMENT);
-        btnDemoFill.addActionListener(e -> {
-            txtUsername.setText("admin");
-            txtPassword.setText("admin123");
-            lblError.setText(" ");
-        });
-
         box.add(welcome);
         box.add(Box.createVerticalStrut(4));
         box.add(hint);
-        box.add(Box.createVerticalStrut(22));
+        box.add(Box.createVerticalStrut(24));
         box.add(lblUser);
         box.add(Box.createVerticalStrut(6));
         box.add(txtUsername);
-        box.add(Box.createVerticalStrut(14));
+        box.add(Box.createVerticalStrut(16));
         box.add(lblPass);
         box.add(Box.createVerticalStrut(6));
         box.add(txtPassword);
-        box.add(Box.createVerticalStrut(8));
+        box.add(Box.createVerticalStrut(10));
         box.add(chkShowPass);
-        box.add(Box.createVerticalStrut(8));
+        box.add(Box.createVerticalStrut(10));
         box.add(lblError);
-        box.add(Box.createVerticalStrut(10));
+        box.add(Box.createVerticalStrut(12));
         box.add(btnLogin);
-        box.add(Box.createVerticalStrut(10));
-        box.add(btnDemoFill);
 
         card.add(box, BorderLayout.CENTER);
 
@@ -263,17 +257,17 @@ public class AdminLoginFrame extends JFrame {
         }
 
         lblError.setText(" ");
-        AdminMainFrame mainFrame = new AdminMainFrame(result.getUser());
+        AdminMainFrame mainFrame = new AdminMainFrame(result.getUser(), exitOnClose);
         mainFrame.setVisible(true);
         dispose();
     }
 
     private void refreshDbStatusBadge() {
         if (DatabaseConfig.isUsingMySql()) {
-            lblDbBadge.setText("\u25CF Database: MySQL Terhubung (" + DatabaseConfig.getDatabase() + ")");
+            lblDbBadge.setText("\u25CF Terhubung ke MySQL");
             lblDbBadge.setForeground(new Color(167, 243, 208));
         } else {
-            lblDbBadge.setText("\u25CF Database: Penyimpanan Lokal Aktif (Skema db_pos_app)");
+            lblDbBadge.setText("\u25CF Penyimpanan Lokal Aktif");
             lblDbBadge.setForeground(new Color(253, 224, 71));
         }
     }

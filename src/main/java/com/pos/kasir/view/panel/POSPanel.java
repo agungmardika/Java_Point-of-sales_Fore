@@ -176,7 +176,7 @@ public class POSPanel extends JPanel {
         lblCustCaption.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         txtCustomerName = new JTextField();
-        txtCustomerName.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Wajib diisi (contoh: Budi)");
+        txtCustomerName.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan nama pelanggan");
         txtCustomerName.putClientProperty(FlatClientProperties.STYLE, "arc:10; margin:6,12,6,12");
         txtCustomerName.setPreferredSize(new Dimension(0, 36));
         txtCustomerName.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));

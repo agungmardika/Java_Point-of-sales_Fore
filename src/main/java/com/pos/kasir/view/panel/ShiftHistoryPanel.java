@@ -46,9 +46,9 @@ public class ShiftHistoryPanel extends JPanel {
     private List<Order> displayedOrders;
 
     public ShiftHistoryPanel() {
-        setLayout(new BorderLayout(0, 16));
+        setLayout(new BorderLayout(0, 18));
         setBackground(POSTheme.BG_MAIN);
-        setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         initUI();
         refreshData();

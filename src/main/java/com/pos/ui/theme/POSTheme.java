@@ -103,19 +103,42 @@ public final class POSTheme {
 
     public static void setup() {
         try {
-            UIManager.put("Button.arc", 12);
+            // FlatLaf Modern Light Theme — Sudut membulat (arc = 10), tipografi bersih & padding lega
+            UIManager.put("defaultFont", fontRegular(13));
+            UIManager.put("Button.arc", 10);
             UIManager.put("Component.arc", 10);
             UIManager.put("TextComponent.arc", 10);
             UIManager.put("CheckBox.arc", 6);
-            UIManager.put("ScrollBar.thumbArc", 999);
-            UIManager.put("ScrollBar.width", 10);
-            UIManager.put("Component.focusWidth", 1);
-            UIManager.put("Component.accentColor", PRIMARY);
+            UIManager.put("ProgressBar.arc", 10);
+
+            // Padding lega untuk input, tombol, dan sel tabel
+            UIManager.put("TextComponent.margin", new Insets(6, 10, 6, 10));
+            UIManager.put("Button.margin", new Insets(6, 14, 6, 14));
+            UIManager.put("Table.cellMargins", new Insets(6, 10, 6, 10));
+            UIManager.put("Table.rowHeight", 40);
             UIManager.put("Table.showHorizontalLines", true);
             UIManager.put("Table.showVerticalLines", false);
+            UIManager.put("Table.gridColor", new Color(232, 238, 233));
             UIManager.put("Table.intercellSpacing", new Dimension(0, 1));
             UIManager.put("Table.selectionBackground", ROW_SELECT);
             UIManager.put("Table.selectionForeground", TEXT_PRIMARY);
+
+            // Focus ring & aksen warna brand Fore Coffee
+            UIManager.put("Component.focusWidth", 1);
+            UIManager.put("Component.innerFocusWidth", 0);
+            UIManager.put("Component.accentColor", PRIMARY);
+            UIManager.put("Component.focusColor", PRIMARY);
+            UIManager.put("Panel.background", BG_MAIN);
+
+            // Scrollbar ramping & TabbedPane bersih
+            UIManager.put("ScrollBar.trackArc", 999);
+            UIManager.put("ScrollBar.thumbArc", 999);
+            UIManager.put("ScrollBar.width", 9);
+            UIManager.put("ScrollBar.showButtons", false);
+            UIManager.put("ScrollBar.thumb", new Color(196, 204, 198));
+            UIManager.put("TabbedPane.underlineColor", PRIMARY);
+            UIManager.put("TabbedPane.tabHeight", 38);
+            UIManager.put("TitlePane.unifiedBackground", true);
 
             FlatLightLaf.setup();
         } catch (Exception ignored) {

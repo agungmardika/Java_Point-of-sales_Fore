@@ -42,10 +42,10 @@ public class DatabaseSettingsDialog extends JDialog {
         JPanel header = new JPanel(new BorderLayout(0, 4));
         header.setBackground(POSTheme.SIDEBAR_BG);
         header.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
-        JLabel title = new JLabel("Pengaturan Database Bersama (3 Aplikasi POS)");
+        JLabel title = new JLabel("Pengaturan Koneksi Database");
         title.setFont(POSTheme.fontBold(15));
         title.setForeground(Color.WHITE);
-        JLabel sub = new JLabel("Arahkan ke skema MySQL Elfandy atau gunakan Mode Penyimpanan Lokal otomatis");
+        JLabel sub = new JLabel("Hubungkan ke server MySQL bersama atau gunakan penyimpanan lokal");
         sub.setFont(POSTheme.fontRegular(12));
         sub.setForeground(new Color(203, 213, 225));
         header.add(title, BorderLayout.NORTH);

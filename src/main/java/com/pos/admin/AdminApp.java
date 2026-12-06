@@ -31,8 +31,7 @@ public class AdminApp {
         LocalDataStore.getInstance();
 
         SwingUtilities.invokeLater(() -> {
-            AdminLoginFrame loginFrame = new AdminLoginFrame();
-            loginFrame.setDefaultCloseOperation(exitOnClose ? JFrame.EXIT_ON_CLOSE : JFrame.DISPOSE_ON_CLOSE);
+            AdminLoginFrame loginFrame = new AdminLoginFrame(exitOnClose);
             loginFrame.setVisible(true);
         });
     }

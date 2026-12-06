@@ -73,9 +73,9 @@ public class DashboardReportPanel extends JPanel implements RefreshablePanel {
     private final JTextField txtSearch = new JTextField(18);
 
     private final KpiStatCard cardOmzet = new KpiStatCard(
-            "TOTAL OMZET BERSIH", "Rp 0", "Dari v_laporan_penjualan", POSTheme.PALETTE_EMERALD);
+            "TOTAL OMZET BERSIH", "Rp 0", "Transaksi lunas periode terpilih", POSTheme.PALETTE_EMERALD);
     private final KpiStatCard cardPaidTx = new KpiStatCard(
-            "TRANSAKSI LUNAS", "0 Order", "PAID / PREPARING / READY / COMPLETED", POSTheme.PALETTE_LEAF);
+            "TRANSAKSI LUNAS", "0 Order", "Pesanan terbayar & selesai", POSTheme.PALETTE_LEAF);
     private final KpiStatCard cardAvgOrder = new KpiStatCard(
             "RATA-RATA TRANSAKSI", "Rp 0", "Nilai rata-rata per struk", POSTheme.PALETTE_TEAL);
     private final KpiStatCard cardUnpaidQueue = new KpiStatCard(

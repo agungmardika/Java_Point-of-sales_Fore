@@ -165,7 +165,7 @@ public class LoginPanel extends JPanel {
         c.insets = new Insets(0, 0, 4, 0);
         form.add(lblWelcome, c);
 
-        JLabel lblSub = new JLabel("Gunakan akun petugas ber-role KASIR yang aktif");
+        JLabel lblSub = new JLabel("Masuk menggunakan akun kasir Anda untuk memulai shift");
         lblSub.setFont(POSTheme.fontRegular(13));
         lblSub.setForeground(POSTheme.TEXT_MUTED);
         c.gridy = row++;
@@ -180,10 +180,10 @@ public class LoginPanel extends JPanel {
         c.insets = new Insets(0, 0, 6, 0);
         form.add(lblUser, c);
 
-        txtUsername = new JTextField("haikal");
-        txtUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan username kasir");
+        txtUsername = new JTextField();
+        txtUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan username");
         txtUsername.putClientProperty(FlatClientProperties.STYLE,
-                "arc:12; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
+                "arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
         txtUsername.setPreferredSize(new Dimension(340, 44));
         c.gridy = row++;
         c.insets = new Insets(0, 0, 16, 0);
@@ -197,10 +197,10 @@ public class LoginPanel extends JPanel {
         c.insets = new Insets(0, 0, 6, 0);
         form.add(lblPass, c);
 
-        txtPassword = new JPasswordField("kasir123");
+        txtPassword = new JPasswordField();
         txtPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan password");
         txtPassword.putClientProperty(FlatClientProperties.STYLE,
-                "showRevealButton:true; arc:12; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
+                "showRevealButton:true; arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
         txtPassword.setPreferredSize(new Dimension(340, 44));
         c.gridy = row++;
         c.insets = new Insets(0, 0, 8, 0);
@@ -211,41 +211,19 @@ public class LoginPanel extends JPanel {
         lblError.setFont(POSTheme.fontBold(11));
         lblError.setForeground(POSTheme.DANGER);
         c.gridy = row++;
-        c.insets = new Insets(0, 0, 12, 0);
+        c.insets = new Insets(0, 0, 14, 0);
         form.add(lblError, c);
 
         // Login Button
-        JButton btnLogin = new JButton("Masuk ke POS Kasir");
+        JButton btnLogin = new JButton("Masuk");
         btnLogin.setFont(POSTheme.fontBold(14));
         btnLogin.setPreferredSize(new Dimension(340, 46));
         btnLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnLogin.putClientProperty(FlatClientProperties.STYLE,
-                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:12");
-        c.gridy = row++;
-        c.insets = new Insets(0, 0, 20, 0);
-        form.add(btnLogin, c);
-
-        // Clean Divider + Quick Demo Pills
-        JPanel pnlDemoWrap = new JPanel(new BorderLayout(0, 8));
-        pnlDemoWrap.setOpaque(false);
-        pnlDemoWrap.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, POSTheme.BORDER));
-
-        JLabel lblDemoTitle = new JLabel("Akun Demo Kasir (klik untuk isi):");
-        lblDemoTitle.setFont(POSTheme.fontRegular(11));
-        lblDemoTitle.setForeground(POSTheme.TEXT_MUTED);
-        lblDemoTitle.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
-
-        JPanel pnlDemoBtns = new JPanel(new GridLayout(1, 2, 10, 0));
-        pnlDemoBtns.setOpaque(false);
-        pnlDemoBtns.add(createDemoBtn("Haikal", "haikal", "kasir123"));
-        pnlDemoBtns.add(createDemoBtn("Nadia", "nadia", "kasir123"));
-
-        pnlDemoWrap.add(lblDemoTitle, BorderLayout.NORTH);
-        pnlDemoWrap.add(pnlDemoBtns, BorderLayout.CENTER);
-
+                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:10");
         c.gridy = row;
         c.insets = new Insets(0, 0, 0, 0);
-        form.add(pnlDemoWrap, c);
+        form.add(btnLogin, c);
 
         cardOuter.add(form, BorderLayout.CENTER);
         pnlRight.add(cardOuter);
@@ -301,22 +279,5 @@ public class LoginPanel extends JPanel {
         lbl.setFont(POSTheme.fontRegular(12));
         lbl.setForeground(new Color(214, 232, 220));
         return lbl;
-    }
-
-    private JButton createDemoBtn(String label, String username, String password) {
-        JButton btn = new JButton(label + " (" + username + ")");
-        btn.setFont(POSTheme.fontBold(12));
-        btn.setPreferredSize(new Dimension(0, 36));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F6F7F4; foreground:#135428; hoverBackground:#EBF3ED; pressedBackground:#DCEADF; borderWidth:1; borderColor:#DCE0D9; arc:10; margin:4,10,4,10");
-        btn.addActionListener(e -> {
-            txtUsername.setText(username);
-            txtPassword.setText(password);
-            lblError.setText(" ");
-            txtUsername.putClientProperty(FlatClientProperties.OUTLINE, null);
-            txtPassword.putClientProperty(FlatClientProperties.OUTLINE, null);
-        });
-        return btn;
     }
 }

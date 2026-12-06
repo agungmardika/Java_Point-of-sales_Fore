@@ -37,9 +37,9 @@ public class QueuePanel extends JPanel {
     private int currentCols = 3;
 
     public QueuePanel() {
-        setLayout(new BorderLayout(0, 16));
+        setLayout(new BorderLayout(0, 18));
         setBackground(POSTheme.BG_MAIN);
-        setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         initHeader();
         initBoard();
@@ -74,7 +74,7 @@ public class QueuePanel extends JPanel {
         lblTitle.setFont(POSTheme.fontTitle(22));
         lblTitle.setForeground(POSTheme.ESPRESSO_DARK);
 
-        lblLastSync = new JLabel("● Live Sync (5d)");
+        lblLastSync = new JLabel("● Tersinkron");
         lblLastSync.setFont(POSTheme.fontBold(11));
         lblLastSync.setForeground(POSTheme.GREEN_BOTANICAL);
 
@@ -296,7 +296,7 @@ public class QueuePanel extends JPanel {
         populateColumn(colProcessList, process, "Belum ada pesanan diproses");
         populateColumn(colReadyList, ready, "Belum ada pesanan siap ambil");
 
-        lblLastSync.setText("● Live Sync (5d) • Diperbarui "
+        lblLastSync.setText("● Tersinkron • Diperbarui "
                 + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
     }
 

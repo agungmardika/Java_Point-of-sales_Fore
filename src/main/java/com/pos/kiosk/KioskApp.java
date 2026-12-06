@@ -93,8 +93,8 @@ public class KioskApp extends JFrame {
     private static final String FONT_FAMILY = "Segoe UI";
     private static final String CARD_MENU = "MENU";
     private static final String CARD_STATUS = "STATUS";
-    private static final String MENU_SEARCH_HINT = "Cari menu kopi, non-kopi, atau pastry...";
-    private static final String ORDER_SEARCH_HINT = "Cari kode order (cth: FR-1001)";
+    private static final String MENU_SEARCH_HINT = "Cari menu...";
+    private static final String ORDER_SEARCH_HINT = "Cari kode order...";
 
     private final KioskService service = new KioskService();
     private Category activeCategory = Category.SEMUA;
@@ -1783,7 +1783,7 @@ public class KioskApp extends JFrame {
 
         if (order.getStatus() == OrderStatus.UNPAID) {
             ForeButton cancelBtn = ForeButton.dangerOutline("Batalkan Pesanan", 12);
-            cancelBtn.setPreferredSize(new Dimension(142, 38));
+            cancelBtn.setPreferredSize(new Dimension(148, 38));
             cancelBtn.addActionListener(e -> {
                 boolean confirmed = showForeConfirmDialog(
                         "Batalkan Pesanan?",
@@ -1802,22 +1802,31 @@ public class KioskApp extends JFrame {
                 }
             });
 
-            ForeButton payBtn = ForeButton.primary("Simulasi Bayar di Kasir", 12);
-            payBtn.setPreferredSize(new Dimension(180, 38));
-            payBtn.addActionListener(e -> advanceOrderAndRefresh(order.getOrderCode()));
+            ForeButton refreshBtn = ForeButton.primary("Perbarui Status", 12);
+            refreshBtn.setPreferredSize(new Dimension(150, 38));
+            refreshBtn.addActionListener(e -> {
+                refreshAllViews();
+                refreshOrderStatusScreen();
+            });
 
             footer.add(cancelBtn);
-            footer.add(payBtn);
-        } else if (order.getStatus() == OrderStatus.PAID) {
-            ForeButton readyBtn = ForeButton.primary("Tandai Siap Diambil", 12);
-            readyBtn.setPreferredSize(new Dimension(170, 38));
-            readyBtn.addActionListener(e -> advanceOrderAndRefresh(order.getOrderCode()));
-            footer.add(readyBtn);
-        } else if (order.getStatus() == OrderStatus.READY) {
-            ForeButton doneBtn = ForeButton.primary("Selesaikan Pengambilan", 12);
-            doneBtn.setPreferredSize(new Dimension(185, 38));
-            doneBtn.addActionListener(e -> advanceOrderAndRefresh(order.getOrderCode()));
-            footer.add(doneBtn);
+            footer.add(refreshBtn);
+        } else if (order.getStatus() == OrderStatus.PAID || order.getStatus() == OrderStatus.READY) {
+            JLabel liveNote = new JLabel(order.getStatus() == OrderStatus.PAID
+                    ? "Pesanan sedang diracik oleh barista."
+                    : "Pesanan siap diambil di meja pengambilan.");
+            liveNote.setFont(new Font(FONT_FAMILY, Font.PLAIN, 12));
+            liveNote.setForeground(TEXT_SECONDARY);
+
+            ForeButton refreshBtn = ForeButton.softSage("Perbarui Status", 12);
+            refreshBtn.setPreferredSize(new Dimension(140, 36));
+            refreshBtn.addActionListener(e -> {
+                refreshAllViews();
+                refreshOrderStatusScreen();
+            });
+
+            footer.add(liveNote);
+            footer.add(refreshBtn);
         } else {
             JLabel finalNote = new JLabel(order.getStatus() == OrderStatus.COMPLETED
                     ? "Terima kasih telah memesan di Fore Coffee."
@@ -1830,16 +1839,6 @@ public class KioskApp extends JFrame {
         detailCard.add(footer, BorderLayout.SOUTH);
         applyModernScrollbars(detailCard);
         return detailCard;
-    }
-
-    private void advanceOrderAndRefresh(String orderCode) {
-        ValidationResult<Order> res = service.advanceOrderStatus(orderCode);
-        if (!res.isValid()) {
-            showValidationError(res.getMessage());
-            return;
-        }
-        refreshAllViews();
-        refreshOrderStatusScreen();
     }
 
     private StatusBadge createBadgeForStatus(OrderStatus status) {
