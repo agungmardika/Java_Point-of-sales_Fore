@@ -1,5 +1,6 @@
 package com.pos.admin.view;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.pos.core.config.AppConfig;
 import com.pos.core.dao.CategoryDAO;
 import com.pos.core.dao.ProductDAO;
@@ -20,10 +21,14 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -35,19 +40,22 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import javax.swing.Timer;
 
 /**
- * Modul Kontrol Stok & Toggle Ketersediaan Real-Time — Jobdesk Giffa (Standar db_pos_app).
- * Dilengkapi Real-Time Instant Search (DocumentListener) & Grid Kartu Responsif Adaptif.
+ * Modul Kontrol Stok & Toggle Ketersediaan Real-Time.
+ * Seluruh operasi database berjalan asinkron (SwingWorker) dilengkapi loading bar FlatLaf
+ * dan cache in-memory untuk filter/pencarian instan tanpa membekukan UI.
  */
 public class StockRealtimePanel extends JPanel implements RefreshablePanel {
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    private final Runnable onGlobalChange;
+    private final Runnable onStockBadgeChange;
     private final BiConsumer<String, ToastBanner.Type> onToast;
     private final ProductDAO productDAO = new ProductDAO();
     private final CategoryDAO categoryDAO = new CategoryDAO();
@@ -57,17 +65,23 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         "Semua Status Stok", "Hanya Bisa Dipesan", "Hanya Habis / Nonaktif"
     });
     private final JTextField txtSearch = new JTextField(18);
-    private final JCheckBox chkAutoSync = new JCheckBox("Auto-Refresh Sinkronisasi (5 dtk)", true);
-    private final JLabel lblCounterSummary = new JLabel();
+    private final JCheckBox chkAutoSync = new JCheckBox("Auto-Refresh (5 dtk)", true);
+    private final JLabel lblCounterSummary = new JLabel("Memuat data stok...");
+    private final JLabel lblLoadingText = new JLabel();
+    private final JProgressBar loadingBar = new JProgressBar();
+    private final JPanel loadingStrip = new JPanel(new BorderLayout(10, 0));
 
     private final GridLayout cardsGridLayout = new GridLayout(0, 3, 14, 14);
     private final JPanel cardsGrid = new JPanel(cardsGridLayout);
     private final DefaultListModel<String> activityLogModel = new DefaultListModel<>();
     private final Timer autoSyncTimer;
-    private boolean suppressEvents = false;
 
-    public StockRealtimePanel(Runnable onGlobalChange, BiConsumer<String, ToastBanner.Type> onToast) {
-        this.onGlobalChange = onGlobalChange;
+    private List<Product> cachedProducts = new ArrayList<>();
+    private boolean suppressEvents = false;
+    private final AtomicBoolean busy = new AtomicBoolean(false);
+
+    public StockRealtimePanel(Runnable onStockBadgeChange, BiConsumer<String, ToastBanner.Type> onToast) {
+        this.onStockBadgeChange = onStockBadgeChange;
         this.onToast = onToast;
         setOpaque(false);
         setLayout(new BorderLayout(0, 12));
@@ -85,7 +99,6 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         scrollCards.getViewport().setOpaque(false);
         scrollCards.getVerticalScrollBar().setUnitIncrement(16);
 
-        // Responsif: otomatis ubah jumlah kolom kartu saat ukuran jendela berubah
         scrollCards.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -101,23 +114,23 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         add(scrollCards, BorderLayout.CENTER);
         add(buildActivityLogFooter(), BorderLayout.SOUTH);
 
-        // Real-Time Instant Search via DocumentListener
-        LiveSearchHelper.attachDocumentListener(txtSearch, this::renderStockCards);
+        // Filter & pencarian langsung ke cachedProducts (instan 0ms tanpa query DB berulang)
+        LiveSearchHelper.attachDocumentListener(txtSearch, this::renderFromCache);
 
         autoSyncTimer = new Timer(5000, e -> {
-            if (isShowing() && chkAutoSync.isSelected()) {
-                renderStockCards();
+            if (isShowing() && chkAutoSync.isSelected() && !busy.get()) {
+                reloadProductsAsync(false, null);
             }
         });
         autoSyncTimer.start();
 
-        logActivity("Kontrol stok real-time aktif. Ketik huruf untuk filter instan atau klik switch untuk ubah stok seketika.");
+        logActivity("Kontrol stok real-time aktif.");
         refreshData();
     }
 
     private RoundedCardPanel buildControlHeader() {
-        RoundedCardPanel bar = new RoundedCardPanel(new BorderLayout(8, 8), 16, null);
-        bar.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        RoundedCardPanel bar = new RoundedCardPanel(new BorderLayout(8, 8), 12, null);
+        bar.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
 
         JPanel topRow = new JPanel(new BorderLayout());
         topRow.setOpaque(false);
@@ -128,14 +141,14 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         cmbCategory.setFont(POSTheme.fontRegular(12));
         cmbCategory.addActionListener(e -> {
             if (!suppressEvents) {
-                renderStockCards();
+                renderFromCache();
             }
         });
 
         cmbStockState.setFont(POSTheme.fontRegular(12));
-        cmbStockState.addActionListener(e -> renderStockCards());
+        cmbStockState.addActionListener(e -> renderFromCache());
 
-        POSTheme.styleSearchField(txtSearch, "Cari produk / kategori langsung...");
+        POSTheme.styleSearchField(txtSearch, "Cari produk atau kategori...");
 
         leftFilters.add(new JLabel("Kategori:"));
         leftFilters.add(cmbCategory);
@@ -147,7 +160,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
 
         chkAutoSync.setOpaque(false);
         chkAutoSync.setFont(POSTheme.fontSemiBold(12));
-        chkAutoSync.setForeground(POSTheme.PALETTE_EMERALD);
+        chkAutoSync.setForeground(POSTheme.PRIMARY);
 
         JButton btnAllReady = POSTheme.createSuccessButton("Set Semua Tersedia");
         btnAllReady.addActionListener(e -> handleBulkStockUpdate(true));
@@ -158,21 +171,45 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         topRow.add(leftFilters, BorderLayout.WEST);
         topRow.add(rightActions, BorderLayout.EAST);
 
+        // Bottom summary + FlatLaf Loading Indicator Strip
+        JPanel bottomRow = new JPanel(new BorderLayout(12, 6));
+        bottomRow.setOpaque(false);
+
         lblCounterSummary.setFont(POSTheme.fontSemiBold(12));
         lblCounterSummary.setForeground(POSTheme.TEXT_SECONDARY);
-        lblCounterSummary.setBorder(BorderFactory.createEmptyBorder(2, 8, 0, 0));
+        lblCounterSummary.setBorder(BorderFactory.createEmptyBorder(2, 4, 0, 0));
+
+        loadingStrip.setOpaque(false);
+        lblLoadingText.setFont(POSTheme.fontSemiBold(11));
+        lblLoadingText.setForeground(POSTheme.PRIMARY);
+
+        loadingBar.setIndeterminate(true);
+        loadingBar.setPreferredSize(new Dimension(130, 6));
+        loadingBar.setForeground(POSTheme.PRIMARY);
+        loadingBar.putClientProperty(FlatClientProperties.STYLE, "arc:999");
+
+        JPanel barWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 5));
+        barWrap.setOpaque(false);
+        barWrap.add(loadingBar);
+
+        loadingStrip.add(lblLoadingText, BorderLayout.WEST);
+        loadingStrip.add(barWrap, BorderLayout.EAST);
+        loadingStrip.setVisible(false);
+
+        bottomRow.add(lblCounterSummary, BorderLayout.WEST);
+        bottomRow.add(loadingStrip, BorderLayout.EAST);
 
         bar.add(topRow, BorderLayout.NORTH);
-        bar.add(lblCounterSummary, BorderLayout.SOUTH);
+        bar.add(bottomRow, BorderLayout.SOUTH);
         return bar;
     }
 
     private RoundedCardPanel buildActivityLogFooter() {
-        RoundedCardPanel logCard = new RoundedCardPanel(new BorderLayout(0, 6), 14, null);
+        RoundedCardPanel logCard = new RoundedCardPanel(new BorderLayout(0, 6), 12, null);
         logCard.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-        logCard.setPreferredSize(new Dimension(0, 106));
+        logCard.setPreferredSize(new Dimension(0, 102));
 
-        JLabel title = new JLabel("Log Perubahan Stok & Varian Real-Time (Sesi Ini)");
+        JLabel title = new JLabel("Log Perubahan Stok Real-Time");
         title.setFont(POSTheme.fontBold(12));
         title.setForeground(POSTheme.TEXT_PRIMARY);
 
@@ -187,15 +224,65 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         return logCard;
     }
 
+    private void setLoading(boolean active, String message) {
+        loadingStrip.setVisible(active);
+        if (active) {
+            lblLoadingText.setText(message != null ? message : "Memproses...");
+            setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        } else {
+            setCursor(Cursor.getDefaultCursor());
+        }
+        loadingStrip.revalidate();
+        loadingStrip.repaint();
+    }
+
     @Override
     public void refreshData() {
+        reloadProductsAsync(true, "Memuat data stok...");
+    }
+
+    private void reloadProductsAsync(boolean includeCategories, String loadingMsg) {
+        if (!busy.compareAndSet(false, true)) {
+            return;
+        }
+        if (loadingMsg != null) {
+            setLoading(true, loadingMsg);
+        }
+
+        new SwingWorker<FetchPayload, Void>() {
+            @Override
+            protected FetchPayload doInBackground() {
+                List<Category> cats = includeCategories ? categoryDAO.findAll() : null;
+                List<Product> prods = productDAO.findAll();
+                return new FetchPayload(cats, prods);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    FetchPayload payload = get();
+                    if (payload.categories != null) {
+                        updateCategoryCombo(payload.categories);
+                    }
+                    cachedProducts = payload.products != null ? payload.products : new ArrayList<>();
+                    renderFromCache();
+                } catch (Exception ignored) {
+                } finally {
+                    busy.set(false);
+                    setLoading(false, null);
+                }
+            }
+        }.execute();
+    }
+
+    private void updateCategoryCombo(List<Category> categories) {
         suppressEvents = true;
         CategoryOpt prev = (CategoryOpt) cmbCategory.getSelectedItem();
         Integer prevId = prev != null ? prev.id : null;
 
         cmbCategory.removeAllItems();
         cmbCategory.addItem(new CategoryOpt(null, "Semua Kategori"));
-        for (Category c : categoryDAO.findAll()) {
+        for (Category c : categories) {
             cmbCategory.addItem(new CategoryOpt(c.getIdCategory(), c.getNamaKategori()));
         }
         if (prevId != null) {
@@ -207,11 +294,51 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
             }
         }
         suppressEvents = false;
-        renderStockCards();
     }
 
-    private void renderStockCards() {
-        List<Product> allProducts = productDAO.findAll();
+    private void runAsyncMutation(String loadingMessage, BooleanSupplier dbTask,
+                                  Runnable onLocalCacheUpdate, Runnable onSuccessUi, Runnable onFailureUi) {
+        if (!busy.compareAndSet(false, true)) {
+            return;
+        }
+        setLoading(true, loadingMessage);
+
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() {
+                return dbTask.getAsBoolean();
+            }
+
+            @Override
+            protected void done() {
+                boolean ok = false;
+                try {
+                    ok = Boolean.TRUE.equals(get());
+                } catch (Exception ignored) {
+                } finally {
+                    busy.set(false);
+                    setLoading(false, null);
+                }
+
+                if (ok) {
+                    if (onLocalCacheUpdate != null) {
+                        onLocalCacheUpdate.run();
+                    }
+                    renderFromCache();
+                    if (onSuccessUi != null) {
+                        onSuccessUi.run();
+                    }
+                    if (onStockBadgeChange != null) {
+                        onStockBadgeChange.run();
+                    }
+                } else if (onFailureUi != null) {
+                    onFailureUi.run();
+                }
+            }
+        }.execute();
+    }
+
+    private void renderFromCache() {
         CategoryOpt catOpt = (CategoryOpt) cmbCategory.getSelectedItem();
         Integer catId = catOpt != null ? catOpt.id : null;
         int stateIdx = cmbStockState.getSelectedIndex();
@@ -219,7 +346,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
 
         int orderableTotal = 0;
         int outTotal = 0;
-        for (Product p : allProducts) {
+        for (Product p : cachedProducts) {
             if (p.isBisaDipesan()) {
                 orderableTotal++;
             } else {
@@ -229,7 +356,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
 
         cardsGrid.removeAll();
         int shown = 0;
-        for (Product p : allProducts) {
+        for (Product p : cachedProducts) {
             if (catId != null && p.getIdCategory() != catId) {
                 continue;
             }
@@ -251,7 +378,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         }
 
         if (shown == 0) {
-            JLabel empty = new JLabel("Tidak ada produk yang cocok dengan pencarian '" + txtSearch.getText().trim() + "'.");
+            JLabel empty = new JLabel("Tidak ada produk yang cocok dengan filter saat ini.");
             empty.setFont(POSTheme.fontSemiBold(13));
             empty.setForeground(POSTheme.TEXT_SECONDARY);
             empty.setBorder(BorderFactory.createEmptyBorder(28, 12, 28, 12));
@@ -259,8 +386,8 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         }
 
         lblCounterSummary.setText(String.format(
-                "Menampilkan %d dari %d Produk  •  Bisa Dipesan: %d  •  Habis / Tutup Sementara: %d",
-                shown, allProducts.size(), orderableTotal, outTotal));
+                "Menampilkan %d dari %d Produk  •  Tersedia: %d  •  Habis / Nonaktif: %d",
+                shown, cachedProducts.size(), orderableTotal, outTotal));
 
         cardsGrid.revalidate();
         cardsGrid.repaint();
@@ -269,7 +396,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
     private RoundedCardPanel createProductStockCard(Product product) {
         boolean orderable = product.isBisaDipesan();
         Color topAccent = orderable ? POSTheme.PALETTE_LEAF : POSTheme.DANGER;
-        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(10, 8), 16, topAccent);
+        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(10, 8), 12, topAccent);
         card.setBorder(BorderFactory.createEmptyBorder(14, 14, 12, 14));
 
         JLabel thumb = new JLabel(POSTheme.loadRoundedThumbnail(product.getGambarPath(), 72, 62));
@@ -278,7 +405,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         info.setOpaque(false);
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
 
-        JLabel catTag = new JLabel("#" + product.getIdProduct() + " • " + product.getNamaKategori());
+        JLabel catTag = new JLabel(product.getNamaKategori());
         catTag.setFont(POSTheme.fontSemiBold(11));
         catTag.setForeground(POSTheme.TEXT_SECONDARY);
 
@@ -312,31 +439,41 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         JButton btnMinus = createTinyButton("-1");
         JLabel lblStokVal = new JLabel(String.valueOf(product.getStok()));
         lblStokVal.setFont(POSTheme.fontBold(12));
-        lblStokVal.setForeground(product.getStok() > 0 ? POSTheme.PALETTE_EMERALD : POSTheme.DANGER);
+        lblStokVal.setForeground(product.getStok() > 0 ? POSTheme.PRIMARY : POSTheme.DANGER);
         lblStokVal.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 6));
         JButton btnPlus = createTinyButton("+1");
 
         btnMinus.addActionListener(e -> {
             int next = Math.max(0, product.getStok() - 1);
-            if (productDAO.updateStockCount(product.getIdProduct(), next)) {
-                logActivity("Stok '" + product.getNamaProduk() + "' dikurangi menjadi " + next + ".");
-                notifyToast("Stok " + product.getNamaProduk() + " -> " + next, ToastBanner.Type.INFO);
-                renderStockCards();
-                if (onGlobalChange != null) {
-                    onGlobalChange.run();
-                }
-            }
+            runAsyncMutation(
+                    "Memperbarui stok " + product.getNamaProduk() + "...",
+                    () -> productDAO.updateStockCount(product.getIdProduct(), next),
+                    () -> {
+                        product.setStok(next);
+                        product.setUpdatedAt(LocalDateTime.now());
+                    },
+                    () -> {
+                        logActivity("Stok '" + product.getNamaProduk() + "' dikurangi menjadi " + next + ".");
+                        notifyToast("Stok " + product.getNamaProduk() + " -> " + next, ToastBanner.Type.INFO);
+                    },
+                    () -> notifyToast("Gagal memperbarui stok.", ToastBanner.Type.ERROR)
+            );
         });
         btnPlus.addActionListener(e -> {
             int next = product.getStok() + 1;
-            if (productDAO.updateStockCount(product.getIdProduct(), next)) {
-                logActivity("Stok '" + product.getNamaProduk() + "' ditambah menjadi " + next + ".");
-                notifyToast("Stok " + product.getNamaProduk() + " -> " + next, ToastBanner.Type.SUCCESS);
-                renderStockCards();
-                if (onGlobalChange != null) {
-                    onGlobalChange.run();
-                }
-            }
+            runAsyncMutation(
+                    "Memperbarui stok " + product.getNamaProduk() + "...",
+                    () -> productDAO.updateStockCount(product.getIdProduct(), next),
+                    () -> {
+                        product.setStok(next);
+                        product.setUpdatedAt(LocalDateTime.now());
+                    },
+                    () -> {
+                        logActivity("Stok '" + product.getNamaProduk() + "' ditambah menjadi " + next + ".");
+                        notifyToast("Stok " + product.getNamaProduk() + " -> " + next, ToastBanner.Type.SUCCESS);
+                    },
+                    () -> notifyToast("Gagal memperbarui stok.", ToastBanner.Type.ERROR)
+            );
         });
 
         stockStepper.add(lblStokTitle);
@@ -348,31 +485,35 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         variantChips.setOpaque(false);
         for (ProductVariant v : product.getVariants()) {
             JButton chip = new JButton(v.getShortCode());
-            chip.setToolTipText("Klik untuk toggle ukuran " + v.getUkuran() + " (" + AppConfig.formatRupiah(v.getHarga()) + ")");
+            chip.setToolTipText("Klik untuk ubah ukuran " + v.getUkuran() + " (" + AppConfig.formatRupiah(v.getHarga()) + ")");
             chip.setFont(POSTheme.fontBold(10));
-            chip.setMargin(new Insets(2, 7, 2, 7));
             chip.setFocusPainted(false);
             chip.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             if (v.isAvailable()) {
-                chip.setBackground(POSTheme.SUCCESS_SOFT);
-                chip.setForeground(POSTheme.PALETTE_EMERALD);
+                chip.putClientProperty(FlatClientProperties.STYLE,
+                        "background:#E5F5E3; foreground:#135621; borderWidth:0; arc:8; margin:2,8,2,8");
             } else {
-                chip.setBackground(POSTheme.DANGER_SOFT);
-                chip.setForeground(POSTheme.DANGER);
+                chip.putClientProperty(FlatClientProperties.STYLE,
+                        "background:#FDF0F0; foreground:#C82832; borderWidth:0; arc:8; margin:2,8,2,8");
             }
             chip.addActionListener(e -> {
                 boolean nextVarState = !v.isAvailable();
-                if (productDAO.updateVariantAvailability(v.getIdVariant(), nextVarState)) {
-                    logActivity("Ukuran " + v.getUkuran() + " pada '" + product.getNamaProduk() + "' -> "
-                            + (nextVarState ? "TERSEDIA" : "HABIS") + ".");
-                    notifyToast(product.getNamaProduk() + " (" + v.getUkuran() + ") "
-                            + (nextVarState ? "TERSEDIA" : "HABIS"),
-                            nextVarState ? ToastBanner.Type.SUCCESS : ToastBanner.Type.WARNING);
-                    renderStockCards();
-                    if (onGlobalChange != null) {
-                        onGlobalChange.run();
-                    }
-                }
+                runAsyncMutation(
+                        "Menyimpan status varian " + v.getShortCode() + "...",
+                        () -> productDAO.updateVariantAvailability(v.getIdVariant(), nextVarState),
+                        () -> {
+                            v.setAvailable(nextVarState);
+                            product.setUpdatedAt(LocalDateTime.now());
+                        },
+                        () -> {
+                            logActivity("Ukuran " + v.getUkuran() + " pada '" + product.getNamaProduk() + "' -> "
+                                    + (nextVarState ? "TERSEDIA" : "HABIS") + ".");
+                            notifyToast(product.getNamaProduk() + " (" + v.getUkuran() + ") "
+                                    + (nextVarState ? "TERSEDIA" : "HABIS"),
+                                    nextVarState ? ToastBanner.Type.SUCCESS : ToastBanner.Type.WARNING);
+                        },
+                        () -> notifyToast("Gagal memperbarui varian.", ToastBanner.Type.ERROR)
+                );
             });
             variantChips.add(chip);
         }
@@ -382,7 +523,7 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
 
         JPanel bottomBar = new JPanel(new BorderLayout());
         bottomBar.setOpaque(false);
-        bottomBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(233, 240, 234)));
+        bottomBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, POSTheme.BORDER_COLOR));
 
         JLabel updatedLbl = new JLabel(product.getUpdatedAt() != null
                 ? "Update: " + product.getUpdatedAt().format(DateTimeFormatter.ofPattern("HH:mm"))
@@ -391,22 +532,25 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         updatedLbl.setForeground(POSTheme.TEXT_SECONDARY);
 
         ModernToggleSwitch toggle = new ModernToggleSwitch(product.isAvailable(), null);
-        toggle.setOnToggle(newState -> {
-            if (productDAO.updateStockAvailability(product.getIdProduct(), newState)) {
-                logActivity("Status '" + product.getNamaProduk() + "' diubah menjadi "
-                        + (newState ? "TERSEDIA" : "STOK HABIS") + ".");
-                notifyToast(product.getNamaProduk() + " -> " + (newState ? "TERSEDIA" : "STOK HABIS"),
-                        newState ? ToastBanner.Type.SUCCESS : ToastBanner.Type.WARNING);
-                renderStockCards();
-                if (onGlobalChange != null) {
-                    onGlobalChange.run();
+        toggle.setOnToggle(newState -> runAsyncMutation(
+                "Menyimpan status " + product.getNamaProduk() + "...",
+                () -> productDAO.updateStockAvailability(product.getIdProduct(), newState),
+                () -> {
+                    product.setAvailable(newState);
+                    product.setUpdatedAt(LocalDateTime.now());
+                },
+                () -> {
+                    logActivity("Status '" + product.getNamaProduk() + "' diubah menjadi "
+                            + (newState ? "TERSEDIA" : "STOK HABIS") + ".");
+                    notifyToast(product.getNamaProduk() + " -> " + (newState ? "TERSEDIA" : "STOK HABIS"),
+                            newState ? ToastBanner.Type.SUCCESS : ToastBanner.Type.WARNING);
+                },
+                () -> {
+                    toggle.setSelectedQuietly(!newState);
+                    JOptionPane.showMessageDialog(this, "Gagal memperbarui status stok ke database.",
+                            "Kesalahan", JOptionPane.ERROR_MESSAGE);
                 }
-            } else {
-                toggle.setSelectedQuietly(!newState);
-                JOptionPane.showMessageDialog(this, "Gagal memperbarui status stok ke database.",
-                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        ));
 
         JPanel toggleWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 6));
         toggleWrap.setOpaque(false);
@@ -428,9 +572,10 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
     private JButton createTinyButton(String text) {
         JButton b = new JButton(text);
         b.setFont(POSTheme.fontBold(10));
-        b.setMargin(new Insets(1, 6, 1, 6));
         b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.putClientProperty(FlatClientProperties.STYLE,
+                "background:#F1F3EF; foreground:#24201F; hoverBackground:#EAF3EC; borderWidth:0; arc:8; margin:2,7,2,7");
         return b;
     }
 
@@ -442,15 +587,40 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Tandai seluruh menu pada '" + scope + "' menjadi TERSEDIA?",
                 "Konfirmasi Restock Massal", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            int count = productDAO.setAllStockByCategory(catId, available);
-            logActivity("Restock massal berhasil: " + count + " produk pada '" + scope + "' diset TERSEDIA.");
-            notifyToast("Restock massal berhasil (" + count + " produk tersedia).", ToastBanner.Type.SUCCESS);
-            renderStockCards();
-            if (onGlobalChange != null) {
-                onGlobalChange.run();
-            }
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
         }
+        if (!busy.compareAndSet(false, true)) {
+            return;
+        }
+        setLoading(true, "Memperbarui stok massal...");
+
+        new SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() {
+                int count = productDAO.setAllStockByCategory(catId, available);
+                cachedProducts = productDAO.findAll();
+                return count;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    int count = get();
+                    renderFromCache();
+                    logActivity("Restock massal berhasil: " + count + " produk pada '" + scope + "' diset TERSEDIA.");
+                    notifyToast("Restock massal berhasil (" + count + " produk tersedia).", ToastBanner.Type.SUCCESS);
+                    if (onStockBadgeChange != null) {
+                        onStockBadgeChange.run();
+                    }
+                } catch (Exception ignored) {
+                    notifyToast("Gagal memperbarui stok massal.", ToastBanner.Type.ERROR);
+                } finally {
+                    busy.set(false);
+                    setLoading(false, null);
+                }
+            }
+        }.execute();
     }
 
     private void logActivity(String message) {
@@ -464,6 +634,16 @@ public class StockRealtimePanel extends JPanel implements RefreshablePanel {
     private void notifyToast(String msg, ToastBanner.Type type) {
         if (onToast != null) {
             onToast.accept(msg, type);
+        }
+    }
+
+    private static class FetchPayload {
+        final List<Category> categories;
+        final List<Product> products;
+
+        FetchPayload(List<Category> categories, List<Product> products) {
+            this.categories = categories;
+            this.products = products;
         }
     }
 

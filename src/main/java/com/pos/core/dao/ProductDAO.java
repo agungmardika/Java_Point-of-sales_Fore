@@ -281,7 +281,11 @@ public class ProductDAO {
                  PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, available ? 1 : 0);
                 ps.setInt(2, idProduct);
-                return ps.executeUpdate() > 0;
+                boolean ok = ps.executeUpdate() > 0;
+                if (ok) {
+                    LocalDataStore.notifyExternalChange();
+                }
+                return ok;
             } catch (SQLException e) {
                 return false;
             }
@@ -310,7 +314,11 @@ public class ProductDAO {
                  PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, safeStok);
                 ps.setInt(2, idProduct);
-                return ps.executeUpdate() > 0;
+                boolean ok = ps.executeUpdate() > 0;
+                if (ok) {
+                    LocalDataStore.notifyExternalChange();
+                }
+                return ok;
             } catch (SQLException e) {
                 return false;
             }
@@ -338,7 +346,11 @@ public class ProductDAO {
                  PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, available ? 1 : 0);
                 ps.setInt(2, idVariant);
-                return ps.executeUpdate() > 0;
+                boolean ok = ps.executeUpdate() > 0;
+                if (ok) {
+                    LocalDataStore.notifyExternalChange();
+                }
+                return ok;
             } catch (SQLException e) {
                 return false;
             }
@@ -369,7 +381,11 @@ public class ProductDAO {
                 if (idCategory != null) {
                     ps.setInt(2, idCategory);
                 }
-                return ps.executeUpdate();
+                int updated = ps.executeUpdate();
+                if (updated > 0) {
+                    LocalDataStore.notifyExternalChange();
+                }
+                return updated;
             } catch (SQLException e) {
                 return 0;
             }

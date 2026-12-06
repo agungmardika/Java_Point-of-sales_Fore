@@ -90,7 +90,7 @@ public class AdminMainFrame extends JFrame {
     private void initFeaturePanels() {
         DashboardReportPanel dashboardPanel = new DashboardReportPanel(currentAdmin);
         MenuManagementPanel menuPanel = new MenuManagementPanel(this::notifyGlobalDataChanged, this::showToast);
-        StockRealtimePanel stockPanel = new StockRealtimePanel(this::notifyGlobalDataChanged, this::showToast);
+        StockRealtimePanel stockPanel = new StockRealtimePanel(this::updateDbBadgeAndStockCounterAsync, this::showToast);
         CashierAccountPanel cashierPanel = new CashierAccountPanel(currentAdmin, this::notifyGlobalDataChanged, this::showToast);
 
         registerView(VIEW_DASHBOARD, dashboardPanel, dashboardPanel);
@@ -306,7 +306,42 @@ public class AdminMainFrame extends JFrame {
         updateDbBadgeAndStockCounter();
     }
 
+    private void updateDbBadgeAndStockCounterAsync() {
+        new javax.swing.SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() {
+                List<Product> products = new ProductDAO().findAll();
+                int outCount = 0;
+                for (Product p : products) {
+                    if (!p.isBisaDipesan()) {
+                        outCount++;
+                    }
+                }
+                return outCount;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    applyDbBadgeAndOutCount(get());
+                } catch (Exception ignored) {
+                }
+            }
+        }.execute();
+    }
+
     private void updateDbBadgeAndStockCounter() {
+        List<Product> products = new ProductDAO().findAll();
+        int outCount = 0;
+        for (Product p : products) {
+            if (!p.isBisaDipesan()) {
+                outCount++;
+            }
+        }
+        applyDbBadgeAndOutCount(outCount);
+    }
+
+    private void applyDbBadgeAndOutCount(int outCount) {
         if (DatabaseConfig.isUsingMySql()) {
             lblDbModeBadge.setText("\u25CF MySQL Terhubung");
             lblDbModeBadge.setBackground(POSTheme.SUCCESS_SOFT);
@@ -317,13 +352,6 @@ public class AdminMainFrame extends JFrame {
             lblDbModeBadge.setForeground(POSTheme.PALETTE_TEAL);
         }
 
-        List<Product> products = new ProductDAO().findAll();
-        int outCount = 0;
-        for (Product p : products) {
-            if (!p.isBisaDipesan()) {
-                outCount++;
-            }
-        }
         JButton stockBtn = navButtons.get(VIEW_STOCK);
         if (stockBtn != null) {
             stockBtn.setText(outCount > 0

@@ -78,8 +78,9 @@ public final class DatabaseConfig {
     }
 
     public static String getJdbcUrl() {
-        return "jdbc:mysql://" + host + ":" + port + "/" + database
-                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Makassar&connectTimeout=1500";
+        String effectiveHost = "localhost".equalsIgnoreCase(host) ? "127.0.0.1" : host;
+        return "jdbc:mysql://" + effectiveHost + ":" + port + "/" + database
+                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Makassar&connectTimeout=1500&tcpKeepAlive=true";
     }
 
     public static synchronized boolean refreshConnectionState() {

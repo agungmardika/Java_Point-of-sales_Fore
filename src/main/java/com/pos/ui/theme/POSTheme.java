@@ -17,6 +17,8 @@ import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
@@ -356,28 +358,36 @@ public final class POSTheme {
         };
     }
 
+    private static final Map<String, ImageIcon> THUMBNAIL_CACHE = new ConcurrentHashMap<>();
+
     public static ImageIcon loadRoundedThumbnail(String imagePath, int width, int height) {
+        String normalizedPath = imagePath == null ? "" : imagePath.trim();
+        File file = normalizedPath.isEmpty() ? null : new File(normalizedPath);
+        long mod = (file != null && file.exists()) ? file.lastModified() : -1L;
+        String cacheKey = normalizedPath + "|" + mod + "|" + width + "x" + height;
+        ImageIcon cached = THUMBNAIL_CACHE.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+
         BufferedImage src = null;
-        if (imagePath != null && !imagePath.isBlank()) {
-            File f = new File(imagePath);
-            if (f.exists()) {
-                try {
-                    src = ImageIO.read(f);
-                } catch (Exception ignored) {
-                }
+        if (file != null && file.exists()) {
+            try {
+                src = ImageIO.read(file);
+            } catch (Exception ignored) {
             }
         }
         BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = out.createGraphics();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
 
         g2.fill(new RoundRectangle2D.Double(0, 0, width, height, 10, 10));
         g2.setComposite(AlphaComposite.SrcIn);
 
         if (src != null) {
-            Image scaled = src.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-            g2.drawImage(scaled, 0, 0, null);
+            g2.drawImage(src, 0, 0, width, height, null);
         } else {
             g2.setComposite(AlphaComposite.SrcOver);
             g2.setColor(new Color(0xEB, 0xEE, 0xEA));
@@ -389,6 +399,8 @@ public final class POSTheme {
             g2.drawString(noImg, (width - sw) / 2, height / 2 + 4);
         }
         g2.dispose();
-        return new ImageIcon(out);
+        ImageIcon icon = new ImageIcon(out);
+        THUMBNAIL_CACHE.put(cacheKey, icon);
+        return icon;
     }
 }
