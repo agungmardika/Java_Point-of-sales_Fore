@@ -89,7 +89,7 @@ public class QueuePanel extends JPanel {
         btnRefresh.setFont(POSTheme.fontBold(12));
         btnRefresh.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnRefresh.putClientProperty(FlatClientProperties.STYLE,
-                "background:#FFFFFF; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; borderWidth:1; borderColor:#E0E4DD; arc:10; margin:8,14,8,14");
+                "background:#FFFFFF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; borderWidth:1; borderColor:#E4E7E2; arc:10; margin:8,14,8,14");
         btnRefresh.addActionListener(e -> refreshBoard());
 
         pnlControls.add(btnRefresh);
@@ -116,7 +116,7 @@ public class QueuePanel extends JPanel {
 
         txtSearch = new JTextField();
         txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Cari kode order atau nama pelanggan...");
-        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E0E4DD");
+        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E4E7E2");
         txtSearch.setPreferredSize(new Dimension(250, 36));
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { onSearch(); }
@@ -153,10 +153,10 @@ public class QueuePanel extends JPanel {
     private void styleFilterBtn(JButton b, boolean active) {
         if (active) {
             b.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#2D2424; foreground:#FFFFFF; hoverBackground:#3E3333; borderWidth:0; arc:14; margin:6,14,6,14");
+                    "background:#24201F; foreground:#FFFFFF; hoverBackground:#3E3333; borderWidth:0; arc:14; margin:6,14,6,14");
         } else {
             b.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#FFFFFF; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; borderWidth:1; borderColor:#E0E4DD; arc:14; margin:6,14,6,14");
+                    "background:#FFFFFF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; borderWidth:1; borderColor:#E4E7E2; arc:14; margin:6,14,6,14");
         }
     }
 
@@ -219,7 +219,7 @@ public class QueuePanel extends JPanel {
     private JPanel buildColumn(String title, String subtitle, Color accent, JLabel countBadge, JPanel listContainer) {
         JPanel lane = new JPanel(new BorderLayout(0, 0));
         lane.setBackground(new Color(238, 240, 235));
-        lane.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+        lane.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
 
         // Modern Lane Header with top accent bar
         JPanel pnlLaneTop = new JPanel(new BorderLayout());
@@ -317,7 +317,7 @@ public class QueuePanel extends JPanel {
             lblIcon.setPreferredSize(new Dimension(38, 38));
             lblIcon.setMaximumSize(new Dimension(38, 38));
             lblIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
-            lblIcon.putClientProperty(FlatClientProperties.STYLE, "arc:999; border:1,1,1,1,#E0E4DD");
+            lblIcon.putClientProperty(FlatClientProperties.STYLE, "arc:999; border:1,1,1,1,#E4E7E2");
 
             JLabel lblEmpty = new JLabel(emptyMsg, SwingConstants.CENTER);
             lblEmpty.setFont(POSTheme.fontRegular(12));

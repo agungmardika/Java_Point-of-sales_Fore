@@ -1,5 +1,6 @@
 package com.pos.admin.view;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.pos.core.config.AppConfig;
 import com.pos.core.config.DatabaseConfig;
 import com.pos.core.dao.ProductDAO;
@@ -10,9 +11,10 @@ import com.pos.ui.theme.POSTheme;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Cursor;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +29,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 /**
- * Jendela Utama Back-Office Admin — Jobdesk Giffa (Standar db_pos_app & Palet Warna Kelompok).
+ * Jendela Utama Back-Office Admin — desain FlatLaf terang minimalis seragam dengan App Kasir.
  */
 public class AdminMainFrame extends JFrame {
 
@@ -61,16 +63,16 @@ public class AdminMainFrame extends JFrame {
         setTitle(AppConfig.BRAND_NAME + " — Admin Back-Office");
         setDefaultCloseOperation(exitOnClose ? JFrame.EXIT_ON_CLOSE : JFrame.DISPOSE_ON_CLOSE);
         setSize(1340, 810);
-        setMinimumSize(new Dimension(1140, 680));
+        setMinimumSize(new Dimension(1120, 680));
         setLocationRelativeTo(null);
 
         JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(POSTheme.BG_APP);
+        root.setBackground(POSTheme.BG_MAIN);
 
         root.add(buildSidebar(), BorderLayout.WEST);
 
         JPanel rightMain = new JPanel(new BorderLayout());
-        rightMain.setBackground(POSTheme.BG_APP);
+        rightMain.setBackground(POSTheme.BG_MAIN);
         rightMain.add(buildTopHeader(), BorderLayout.NORTH);
 
         contentArea.setOpaque(false);
@@ -105,81 +107,101 @@ public class AdminMainFrame extends JFrame {
     private JPanel buildSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(POSTheme.SIDEBAR_BG);
-        sidebar.setPreferredSize(new Dimension(260, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(22, 16, 18, 16));
+        sidebar.setPreferredSize(new Dimension(244, 0));
+        sidebar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 0, 1, POSTheme.BORDER_COLOR),
+                BorderFactory.createEmptyBorder(20, 14, 18, 14)
+        ));
 
+        JPanel topSection = new JPanel();
+        topSection.setOpaque(false);
+        topSection.setLayout(new BoxLayout(topSection, BoxLayout.Y_AXIS));
+
+        // Brand Header (seragam dengan KasirMainFrame)
         JPanel brandBox = new JPanel();
         brandBox.setOpaque(false);
         brandBox.setLayout(new BoxLayout(brandBox, BoxLayout.Y_AXIS));
-        brandBox.setBorder(BorderFactory.createEmptyBorder(0, 8, 22, 8));
+        brandBox.setBorder(BorderFactory.createEmptyBorder(0, 6, 16, 6));
+        brandBox.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel badge = new JLabel("ADMIN BACK-OFFICE");
-        badge.setFont(POSTheme.fontBold(10));
-        badge.setForeground(new Color(148, 214, 134));
+        JLabel brandName = new JLabel("FORE COFFEE");
+        brandName.setFont(POSTheme.fontTitle(18));
+        brandName.setForeground(POSTheme.PRIMARY);
 
-        JLabel brandName = new JLabel(AppConfig.BRAND_NAME);
-        brandName.setFont(POSTheme.fontBold(20));
-        brandName.setForeground(Color.WHITE);
+        JLabel badge = new JLabel("Admin Back-Office");
+        badge.setFont(POSTheme.fontRegular(12));
+        badge.setForeground(POSTheme.TEXT_SECONDARY);
 
-        brandBox.add(badge);
-        brandBox.add(Box.createVerticalStrut(4));
         brandBox.add(brandName);
+        brandBox.add(Box.createVerticalStrut(2));
+        brandBox.add(badge);
 
-        JPanel navList = new JPanel();
-        navList.setOpaque(false);
-        navList.setLayout(new BoxLayout(navList, BoxLayout.Y_AXIS));
+        // User Profile Card (seragam dengan KasirMainFrame)
+        JPanel userCard = new JPanel(new BorderLayout(10, 0));
+        userCard.setBackground(POSTheme.PRIMARY_SOFT);
+        userCard.putClientProperty(FlatClientProperties.STYLE, "arc:12");
+        userCard.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        userCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
+        userCard.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        addNavButton(navList, VIEW_DASHBOARD, "Dashboard & Laporan");
-        navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_MENU, "Manajemen Menu");
-        navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_STOCK, "Kontrol Stok");
-        navList.add(Box.createVerticalStrut(6));
-        addNavButton(navList, VIEW_CASHIER, "Akun Kasir");
+        JLabel avatar = new JLabel(currentAdmin.getInitial(), SwingConstants.CENTER);
+        avatar.setFont(POSTheme.fontBold(15));
+        avatar.setForeground(Color.WHITE);
+        avatar.setOpaque(true);
+        avatar.setBackground(POSTheme.PRIMARY);
+        avatar.setPreferredSize(new Dimension(34, 34));
+        avatar.putClientProperty(FlatClientProperties.STYLE, "arc:999");
 
-        JPanel topSection = new JPanel(new BorderLayout());
-        topSection.setOpaque(false);
-        topSection.add(brandBox, BorderLayout.NORTH);
-        topSection.add(navList, BorderLayout.CENTER);
+        JPanel userText = new JPanel(new GridLayout(2, 1));
+        userText.setOpaque(false);
+        JLabel adminLbl = new JLabel(currentAdmin.getNamaLengkap());
+        adminLbl.setFont(POSTheme.fontBold(13));
+        adminLbl.setForeground(POSTheme.TEXT_PRIMARY);
+        JLabel roleLbl = new JLabel("@" + currentAdmin.getUsername() + " • Admin");
+        roleLbl.setFont(POSTheme.fontRegular(11));
+        roleLbl.setForeground(POSTheme.PALETTE_OLIVE);
+        userText.add(adminLbl);
+        userText.add(roleLbl);
 
+        userCard.add(avatar, BorderLayout.WEST);
+        userCard.add(userText, BorderLayout.CENTER);
+
+        topSection.add(brandBox);
+        topSection.add(userCard);
+        topSection.add(Box.createVerticalStrut(18));
+
+        // Navigation Pills
+        addNavButton(topSection, VIEW_DASHBOARD, "Dashboard & Laporan");
+        topSection.add(Box.createVerticalStrut(6));
+        addNavButton(topSection, VIEW_MENU, "Manajemen Menu");
+        topSection.add(Box.createVerticalStrut(6));
+        addNavButton(topSection, VIEW_STOCK, "Kontrol Stok");
+        topSection.add(Box.createVerticalStrut(6));
+        addNavButton(topSection, VIEW_CASHIER, "Akun Kasir");
+
+        // Footer Controls
         JPanel footer = new JPanel();
         footer.setOpaque(false);
         footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
-        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(75, 62, 60)));
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, POSTheme.BORDER_COLOR),
+                BorderFactory.createEmptyBorder(14, 0, 0, 0)
+        ));
 
-        JLabel adminLbl = new JLabel(currentAdmin.getNamaLengkap());
-        adminLbl.setFont(POSTheme.fontBold(13));
-        adminLbl.setForeground(Color.WHITE);
-        adminLbl.setBorder(BorderFactory.createEmptyBorder(14, 6, 2, 6));
-
-        JLabel roleLbl = new JLabel("@" + currentAdmin.getUsername() + " • Role: ADMIN");
-        roleLbl.setFont(POSTheme.fontRegular(11));
-        roleLbl.setForeground(new Color(186, 196, 188));
-        roleLbl.setBorder(BorderFactory.createEmptyBorder(0, 6, 12, 6));
-
-        JButton btnDbSettings = new JButton("Pengaturan Database");
+        JButton btnDbSettings = POSTheme.createSecondaryButton("Pengaturan Database");
         btnDbSettings.setFont(POSTheme.fontSemiBold(12));
-        btnDbSettings.setForeground(Color.WHITE);
-        btnDbSettings.setBackground(POSTheme.PALETTE_TEAL);
-        btnDbSettings.setFocusPainted(false);
-        btnDbSettings.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnDbSettings.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnDbSettings.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        btnDbSettings.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnDbSettings.addActionListener(e -> {
-            DatabaseSettingsDialog dlg = new DatabaseSettingsDialog(this, this::notifyGlobalDataChanged);
-            dlg.setVisible(true);
+            new DatabaseSettingsDialog(this, this::notifyGlobalDataChanged).setVisible(true);
         });
 
-        JButton btnLogout = new JButton("Keluar (Logout)");
-        btnLogout.setFont(POSTheme.fontBold(12));
-        btnLogout.setForeground(new Color(254, 202, 202));
-        btnLogout.setBackground(new Color(115, 29, 29));
-        btnLogout.setFocusPainted(false);
-        btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnLogout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton btnLogout = POSTheme.createDangerButton("Keluar");
+        btnLogout.setFont(POSTheme.fontBold(13));
+        btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        btnLogout.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnLogout.addActionListener(e -> handleLogout());
 
-        footer.add(adminLbl);
-        footer.add(roleLbl);
         footer.add(btnDbSettings);
         footer.add(Box.createVerticalStrut(8));
         footer.add(btnLogout);
@@ -191,15 +213,11 @@ public class AdminMainFrame extends JFrame {
 
     private void addNavButton(JPanel container, String key, String label) {
         JButton btn = new JButton(label);
-        btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setFont(POSTheme.fontSemiBold(13));
-        btn.setForeground(new Color(214, 222, 216));
-        btn.setBackground(POSTheme.SIDEBAR_BG);
-        btn.setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 14));
+        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        btn.setFocusPainted(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setPreferredSize(new Dimension(214, 42));
         btn.addActionListener(e -> switchView(key));
+        POSTheme.styleNavButton(btn, false, SwingConstants.LEFT, "0,14,0,14");
         navButtons.put(key, btn);
         container.add(btn);
     }
@@ -209,29 +227,31 @@ public class AdminMainFrame extends JFrame {
         topbar.setBackground(Color.WHITE);
         topbar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, POSTheme.BORDER_COLOR),
-                BorderFactory.createEmptyBorder(14, 24, 14, 24)
+                BorderFactory.createEmptyBorder(16, 26, 16, 26)
         ));
 
         JPanel titleBox = new JPanel(new BorderLayout(0, 2));
         titleBox.setOpaque(false);
-        lblPageTitle.setFont(POSTheme.fontBold(20));
+        lblPageTitle.setFont(POSTheme.fontTitle(20));
         lblPageTitle.setForeground(POSTheme.TEXT_PRIMARY);
         lblPageSubtitle.setFont(POSTheme.fontRegular(12));
         lblPageSubtitle.setForeground(POSTheme.TEXT_SECONDARY);
         titleBox.add(lblPageTitle, BorderLayout.NORTH);
         titleBox.add(lblPageSubtitle, BorderLayout.SOUTH);
 
-        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 4));
+        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
         rightActions.setOpaque(false);
 
         lblDbModeBadge.setOpaque(true);
         lblDbModeBadge.setFont(POSTheme.fontBold(11));
         lblDbModeBadge.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        lblDbModeBadge.putClientProperty(FlatClientProperties.STYLE, "arc:999");
 
-        JButton btnRefreshAll = POSTheme.createSecondaryButton("Sinkronkan Data");
+        JButton btnRefreshAll = POSTheme.createSecondaryButton("Sinkronkan");
+        btnRefreshAll.setFont(POSTheme.fontSemiBold(12));
         btnRefreshAll.addActionListener(e -> {
             notifyGlobalDataChanged();
-            showToast("Data berhasil disinkronkan dengan penyimpanan.", ToastBanner.Type.INFO);
+            showToast("Data berhasil disinkronkan.", ToastBanner.Type.INFO);
         });
 
         rightActions.add(toastBanner);
@@ -249,10 +269,7 @@ public class AdminMainFrame extends JFrame {
 
         for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
             boolean active = entry.getKey().equals(viewKey);
-            JButton btn = entry.getValue();
-            btn.setBackground(active ? POSTheme.SIDEBAR_ACTIVE : POSTheme.SIDEBAR_BG);
-            btn.setForeground(active ? Color.WHITE : new Color(214, 222, 216));
-            btn.setFont(active ? POSTheme.fontBold(13) : POSTheme.fontSemiBold(13));
+            POSTheme.styleNavButton(entry.getValue(), active, SwingConstants.LEFT, "0,14,0,14");
         }
 
         switch (viewKey) {
@@ -293,7 +310,7 @@ public class AdminMainFrame extends JFrame {
         if (DatabaseConfig.isUsingMySql()) {
             lblDbModeBadge.setText("\u25CF MySQL Terhubung");
             lblDbModeBadge.setBackground(POSTheme.SUCCESS_SOFT);
-            lblDbModeBadge.setForeground(POSTheme.PALETTE_EMERALD);
+            lblDbModeBadge.setForeground(POSTheme.PRIMARY);
         } else {
             lblDbModeBadge.setText("\u25CF Penyimpanan Lokal");
             lblDbModeBadge.setBackground(POSTheme.INFO_SOFT);
@@ -310,7 +327,7 @@ public class AdminMainFrame extends JFrame {
         JButton stockBtn = navButtons.get(VIEW_STOCK);
         if (stockBtn != null) {
             stockBtn.setText(outCount > 0
-                    ? "Kontrol Stok  (" + outCount + " Habis)"
+                    ? "Kontrol Stok (" + outCount + ")"
                     : "Kontrol Stok");
         }
     }
@@ -321,7 +338,7 @@ public class AdminMainFrame extends JFrame {
 
     private void handleLogout() {
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Apakah Anda yakin ingin keluar dari sesi Admin Back-Office?",
+                "Apakah Anda yakin ingin keluar dari sesi Admin?",
                 "Konfirmasi Logout",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);

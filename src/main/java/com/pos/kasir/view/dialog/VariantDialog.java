@@ -124,7 +124,7 @@ public class VariantDialog extends JDialog {
             chip.setFont(POSTheme.fontRegular(11));
             chip.setCursor(new Cursor(Cursor.HAND_CURSOR));
             chip.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#F1F3EF; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; pressedBackground:#DCEADF; borderWidth:0; arc:14; margin:4,10,4,10");
+                    "background:#F1F3EF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; pressedBackground:#DCEADF; borderWidth:0; arc:14; margin:4,10,4,10");
             chip.addActionListener(e -> appendPresetNote(preset));
             pnlChips.add(chip);
         }
@@ -192,7 +192,7 @@ public class VariantDialog extends JDialog {
         btnCancel.setFont(POSTheme.fontBold(13));
         btnCancel.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnCancel.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F1F3EF; foreground:#2D2424; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:12");
+                "background:#F1F3EF; foreground:#24201F; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:12");
         btnCancel.addActionListener(e -> dispose());
 
         lblBtnTotal = new JLabel("", SwingConstants.CENTER);
@@ -201,7 +201,7 @@ public class VariantDialog extends JDialog {
         btnAdd.setPreferredSize(new Dimension(240, 44));
         btnAdd.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnAdd.putClientProperty(FlatClientProperties.STYLE,
-                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:12");
+                "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:12");
         lblBtnTotal.setFont(POSTheme.fontBold(14));
         lblBtnTotal.setForeground(Color.WHITE);
         btnAdd.add(lblBtnTotal, BorderLayout.CENTER);
@@ -229,7 +229,7 @@ public class VariantDialog extends JDialog {
         b.setFont(POSTheme.fontBold(15));
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         b.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F1F3EF; foreground:#2D2424; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:10");
+                "background:#F1F3EF; foreground:#24201F; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:10");
         return b;
     }
 
@@ -403,7 +403,7 @@ public class VariantDialog extends JDialog {
                 border = POSTheme.BORDER;
                 strokeWidth = 1f;
             } else {
-                // Blend hover tint -> selected tint (#FFFFFF -> #F5F9F6 -> #EBF3ED)
+                // Blend hover tint -> selected tint (#FFFFFF -> #F5F9F6 -> #EAF3EC)
                 Color baseHover = blend(Color.WHITE, new Color(244, 248, 245), hoverProgress);
                 bg = blend(baseHover, POSTheme.GREEN_SOFT, selectProgress);
 

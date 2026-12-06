@@ -105,7 +105,7 @@ public class KasirMainFrame extends JFrame {
         btnToggleSidebar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnToggleSidebar.setToolTipText("Perkecil / Perbesar Sidebar");
         btnToggleSidebar.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F1F3EF; foreground:#2D2424; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:10; margin:0,0,0,0");
+                "background:#F1F3EF; foreground:#24201F; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:10; margin:0,0,0,0");
         btnToggleSidebar.addActionListener(e -> {
             manualCollapseOverride = true;
             setSidebarCollapsed(!sidebarCollapsed);
@@ -248,30 +248,15 @@ public class KasirMainFrame extends JFrame {
         int align = sidebarCollapsed ? SwingConstants.CENTER : SwingConstants.LEFT;
         String margin = sidebarCollapsed ? "0,4,0,4" : "0,14,0,14";
 
-        styleNavButton(btnPOS, "POS".equals(activeTab), align, margin);
-        styleNavButton(btnQueue, "QUEUE".equals(activeTab), align, margin);
-        styleNavButton(btnHistory, "HISTORY".equals(activeTab), align, margin);
+        POSTheme.styleNavButton(btnPOS, "POS".equals(activeTab), align, margin);
+        POSTheme.styleNavButton(btnQueue, "QUEUE".equals(activeTab), align, margin);
+        POSTheme.styleNavButton(btnHistory, "HISTORY".equals(activeTab), align, margin);
 
         btnLogout.setHorizontalAlignment(align);
         btnLogout.putClientProperty(FlatClientProperties.STYLE,
-                "borderWidth:0; background:#FCEDEE; foreground:#B92D37; "
-                + "hoverBackground:#F7D9DC; pressedBackground:#F2C4C9; "
-                + "arc:12; margin:" + margin);
-    }
-
-    private void styleNavButton(JButton b, boolean isActive, int align, String margin) {
-        b.setHorizontalAlignment(align);
-        if (isActive) {
-            b.putClientProperty(FlatClientProperties.STYLE,
-                    "borderWidth:0; background:#135428; foreground:#FFFFFF; "
-                    + "hoverBackground:#1D6A36; pressedBackground:#0E401E; "
-                    + "arc:12; margin:" + margin);
-        } else {
-            b.putClientProperty(FlatClientProperties.STYLE,
-                    "borderWidth:0; background:#FFFFFF; foreground:#2D2424; "
-                    + "hoverBackground:#EBF3ED; hoverForeground:#135428; pressedBackground:#DCEADF; "
-                    + "arc:12; margin:" + margin);
-        }
+                "borderWidth:0; background:#FDF0F0; foreground:#C82832; "
+                + "hoverBackground:#F9DCDC; pressedBackground:#F4C7C9; "
+                + "arc:10; margin:" + margin);
     }
 
     private void onLoginSuccess(User user) {

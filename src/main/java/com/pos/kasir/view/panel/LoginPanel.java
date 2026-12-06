@@ -25,40 +25,20 @@ public class LoginPanel extends JPanel {
         setLayout(new GridBagLayout());
         setBackground(POSTheme.BG_MAIN);
 
-        // === KIRI: BRAND SHOWCASE FORE COFFEE ===
-        pnlBrand = new JPanel(new BorderLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                GradientPaint gp = new GradientPaint(
-                        0, 0, POSTheme.GREEN_PRIMARY,
-                        getWidth(), getHeight(), new Color(13, 62, 30)
-                );
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-
-                g2.setColor(new Color(58, 111, 34, 70));
-                g2.fillOval(getWidth() - 160, -60, 260, 260);
-                g2.setColor(new Color(255, 255, 255, 16));
-                g2.setStroke(new BasicStroke(1.8f));
-                g2.drawOval(-90, getHeight() - 230, 320, 320);
-                g2.drawOval(getWidth() - 210, getHeight() - 160, 280, 280);
-                g2.dispose();
-            }
-        };
+        // === KIRI: BRAND SHOWCASE FORE COFFEE (Minimalis seragam dengan AdminLoginFrame) ===
+        pnlBrand = new JPanel(new BorderLayout());
+        pnlBrand.setBackground(POSTheme.PRIMARY);
         pnlBrand.setBorder(BorderFactory.createEmptyBorder(44, 48, 44, 48));
 
         JPanel pnlBrandTop = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         pnlBrandTop.setOpaque(false);
-        JLabel lblModuleBadge = new JLabel("POINT OF SALE  •  APP KASIR");
+        JLabel lblModuleBadge = new JLabel("KASIR POS");
         lblModuleBadge.setFont(POSTheme.fontBold(11));
-        lblModuleBadge.setForeground(new Color(220, 238, 225));
+        lblModuleBadge.setForeground(new Color(230, 245, 234));
         lblModuleBadge.setOpaque(true);
-        lblModuleBadge.setBackground(new Color(255, 255, 255, 22));
+        lblModuleBadge.setBackground(new Color(255, 255, 255, 28));
         lblModuleBadge.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        lblModuleBadge.putClientProperty(FlatClientProperties.STYLE, "arc:8");
         pnlBrandTop.add(lblModuleBadge);
         pnlBrand.add(pnlBrandTop, BorderLayout.NORTH);
 
@@ -102,36 +82,9 @@ public class LoginPanel extends JPanel {
         pnlRight.setBackground(POSTheme.BG_MAIN);
         pnlRight.setBorder(BorderFactory.createEmptyBorder(28, 28, 28, 28));
 
-        // Kartu luar digambar manual dengan shadow halus & sudut rounded (tanpa konflik border FlatLaf)
-        JPanel cardOuter = new JPanel(new BorderLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                int pad = 6;
-                int w = getWidth() - pad * 2;
-                int h = getHeight() - pad * 2;
-
-                // Soft shadow layers
-                for (int i = 4; i >= 1; i--) {
-                    g2.setColor(new Color(45, 36, 36, 7));
-                    g2.fill(new RoundRectangle2D.Double(pad - i / 2.0, pad + i, w + i, h + i, 24, 24));
-                }
-
-                // White card fill
-                g2.setColor(Color.WHITE);
-                g2.fill(new RoundRectangle2D.Double(pad, pad, w, h, 22, 22));
-
-                // Subtle 1px warm border
-                g2.setColor(POSTheme.BORDER);
-                g2.setStroke(new BasicStroke(1f));
-                g2.draw(new RoundRectangle2D.Double(pad, pad, w, h, 22, 22));
-                g2.dispose();
-            }
-        };
-        cardOuter.setOpaque(false);
-        cardOuter.setBorder(BorderFactory.createEmptyBorder(42, 42, 38, 42));
+        // Kartu datar minimalis seragam dengan AdminLoginFrame
+        JPanel cardOuter = new com.pos.ui.components.RoundedCardPanel(new BorderLayout(), 14, null);
+        cardOuter.setBorder(BorderFactory.createEmptyBorder(36, 36, 36, 36));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
@@ -183,7 +136,7 @@ public class LoginPanel extends JPanel {
         txtUsername = new JTextField();
         txtUsername.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan username");
         txtUsername.putClientProperty(FlatClientProperties.STYLE,
-                "arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
+                "arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135621");
         txtUsername.setPreferredSize(new Dimension(340, 44));
         c.gridy = row++;
         c.insets = new Insets(0, 0, 16, 0);
@@ -200,7 +153,7 @@ public class LoginPanel extends JPanel {
         txtPassword = new JPasswordField();
         txtPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Masukkan password");
         txtPassword.putClientProperty(FlatClientProperties.STYLE,
-                "showRevealButton:true; arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135428");
+                "showRevealButton:true; arc:10; margin:8,14,8,14; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135621");
         txtPassword.setPreferredSize(new Dimension(340, 44));
         c.gridy = row++;
         c.insets = new Insets(0, 0, 8, 0);
@@ -220,7 +173,7 @@ public class LoginPanel extends JPanel {
         btnLogin.setPreferredSize(new Dimension(340, 46));
         btnLogin.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnLogin.putClientProperty(FlatClientProperties.STYLE,
-                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:10");
+                "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:10");
         c.gridy = row;
         c.insets = new Insets(0, 0, 0, 0);
         form.add(btnLogin, c);

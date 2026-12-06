@@ -99,7 +99,7 @@ public class PaymentDialog extends JDialog {
         JButton btnCancel = new JButton("Batal");
         btnCancel.setPreferredSize(new Dimension(100, 48));
         btnCancel.setFont(POSTheme.fontBold(13));
-        btnCancel.putClientProperty(FlatClientProperties.STYLE, "background:#F1F3EF; foreground:#2D2424; borderWidth:0; arc:12");
+        btnCancel.putClientProperty(FlatClientProperties.STYLE, "background:#F1F3EF; foreground:#24201F; borderWidth:0; arc:12");
         btnCancel.addActionListener(e -> dispose());
 
         btnConfirm = new JButton("Selesaikan Pembayaran");
@@ -136,7 +136,7 @@ public class PaymentDialog extends JDialog {
         // Display uang diterima & kembalian
         JPanel pnlScreen = new JPanel(new BorderLayout());
         pnlScreen.setBackground(new Color(248, 249, 247));
-        pnlScreen.putClientProperty(FlatClientProperties.STYLE, "arc:14; border:1,1,1,1,#E0E4DD");
+        pnlScreen.putClientProperty(FlatClientProperties.STYLE, "arc:14; border:1,1,1,1,#E4E7E2");
 
         JPanel pnlScreenInner = new JPanel(new GridLayout(2, 1, 0, 2));
         pnlScreenInner.setOpaque(false);
@@ -177,7 +177,7 @@ public class PaymentDialog extends JDialog {
             if ("C".equals(k)) {
                 btn.putClientProperty(FlatClientProperties.STYLE, "background:#FCEDEE; foreground:#B92D37; borderWidth:0; arc:12");
             } else {
-                btn.putClientProperty(FlatClientProperties.STYLE, "background:#F4F5F2; foreground:#2D2424; borderWidth:0; arc:12");
+                btn.putClientProperty(FlatClientProperties.STYLE, "background:#F4F5F2; foreground:#24201F; borderWidth:0; arc:12");
             }
             btn.addActionListener(e -> handleNumpad(k));
             pnlNumpad.add(btn);
@@ -197,7 +197,7 @@ public class PaymentDialog extends JDialog {
         btn.setFont(POSTheme.fontBold(12));
         btn.setPreferredSize(new Dimension(0, 34));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.putClientProperty(FlatClientProperties.STYLE, "background:#EBF3ED; foreground:#135428; borderWidth:0; arc:10");
+        btn.putClientProperty(FlatClientProperties.STYLE, "background:#EAF3EC; foreground:#135621; borderWidth:0; arc:10");
         btn.addActionListener(e -> {
             inputStr = String.valueOf(amount);
             updateCashDisplay();
@@ -242,10 +242,10 @@ public class PaymentDialog extends JDialog {
         for (JToggleButton b : btns) {
             if (b.isSelected()) {
                 b.putClientProperty(FlatClientProperties.STYLE,
-                        "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:10");
+                        "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:10");
             } else {
                 b.putClientProperty(FlatClientProperties.STYLE,
-                        "background:#F4F5F2; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; borderWidth:0; arc:10");
+                        "background:#F4F5F2; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; borderWidth:0; arc:10");
             }
         }
     }
@@ -287,7 +287,7 @@ public class PaymentDialog extends JDialog {
     private void setConfirmEnabled(boolean enabled) {
         btnConfirm.setEnabled(enabled);
         if (enabled) {
-            btnConfirm.putClientProperty(FlatClientProperties.STYLE, "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:12");
+            btnConfirm.putClientProperty(FlatClientProperties.STYLE, "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:12");
         } else {
             btnConfirm.putClientProperty(FlatClientProperties.STYLE, "background:#E2E5E0; foreground:#8C918C; borderWidth:0; arc:12");
         }

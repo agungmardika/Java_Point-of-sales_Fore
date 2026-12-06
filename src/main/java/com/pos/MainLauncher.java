@@ -12,19 +12,19 @@ import com.pos.ui.components.RoundedCardPanel;
 import com.pos.ui.theme.POSTheme;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.awt.RenderingHints;
+import java.awt.Image;
+import java.io.File;
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -33,7 +33,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Launcher utama Fore Coffee Point of Sale Suite.
- * Menyediakan akses cepat ke Self-Order Kiosk, Kasir POS, dan Admin Back-Office.
+ * Menggunakan desain FlatLaf terang minimalis yang seragam dengan Kiosk, Kasir, dan Admin.
  */
 public class MainLauncher extends JFrame {
 
@@ -42,14 +42,22 @@ public class MainLauncher extends JFrame {
     public MainLauncher() {
         setTitle(AppConfig.BRAND_NAME + " — Point of Sale");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(980, 600);
-        setMinimumSize(new Dimension(860, 520));
+        setSize(980, 580);
+        setMinimumSize(new Dimension(840, 500));
         setLocationRelativeTo(null);
+
+        try {
+            File iconFile = new File(AppConfig.BRAND_ASSET_DIR + "/fore_mark.png");
+            if (iconFile.exists()) {
+                setIconImage(ImageIO.read(iconFile));
+            }
+        } catch (Exception ignored) {
+        }
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(POSTheme.BG_MAIN);
         root.add(buildHeader(), BorderLayout.NORTH);
-        root.add(buildCenteredBody(), BorderLayout.CENTER);
+        root.add(buildBody(), BorderLayout.CENTER);
         root.add(buildFooter(), BorderLayout.SOUTH);
 
         setContentPane(root);
@@ -57,126 +65,126 @@ public class MainLauncher extends JFrame {
     }
 
     private JPanel buildHeader() {
-        JPanel hero = new JPanel(new BorderLayout(16, 0)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setPaint(new GradientPaint(0, 0, POSTheme.PALETTE_ESPRESSO, getWidth(), getHeight(), POSTheme.PALETTE_EMERALD));
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                g2.dispose();
-            }
-        };
-        hero.setBorder(BorderFactory.createEmptyBorder(28, 36, 28, 36));
+        JPanel header = new JPanel(new BorderLayout(16, 0));
+        header.setBackground(Color.WHITE);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(3, 0, 0, 0, POSTheme.PRIMARY),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, POSTheme.BORDER_COLOR),
+                        BorderFactory.createEmptyBorder(14, 32, 14, 32)
+                )
+        ));
 
-        JPanel titleBox = new JPanel();
-        titleBox.setOpaque(false);
-        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
+        JPanel brandLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        brandLeft.setOpaque(false);
+
+        JLabel logoIcon = loadBrandMark(34);
+        if (logoIcon != null) {
+            brandLeft.add(logoIcon);
+        }
+
+        JPanel titleStack = new JPanel();
+        titleStack.setOpaque(false);
+        titleStack.setLayout(new BoxLayout(titleStack, BoxLayout.Y_AXIS));
 
         JLabel lblBrand = new JLabel("FORE COFFEE");
-        lblBrand.setFont(POSTheme.fontTitle(26));
-        lblBrand.setForeground(Color.WHITE);
+        lblBrand.setFont(POSTheme.fontTitle(18));
+        lblBrand.setForeground(POSTheme.TEXT_PRIMARY);
 
-        JLabel lblSub = new JLabel("Sistem Point of Sale Terpadu — Kiosk, Kasir & Back-Office");
-        lblSub.setFont(POSTheme.fontRegular(13));
-        lblSub.setForeground(new Color(216, 236, 222));
+        JLabel lblSub = new JLabel("Point of Sale Suite");
+        lblSub.setFont(POSTheme.fontRegular(12));
+        lblSub.setForeground(POSTheme.TEXT_SECONDARY);
 
-        titleBox.add(lblBrand);
-        titleBox.add(Box.createVerticalStrut(4));
-        titleBox.add(lblSub);
+        titleStack.add(lblBrand);
+        titleStack.add(lblSub);
+        brandLeft.add(titleStack);
 
-        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        rightBox.setOpaque(false);
+        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightActions.setOpaque(false);
 
-        JButton btnDb = new JButton("Pengaturan Database");
+        JButton btnDb = POSTheme.createSecondaryButton("Pengaturan Database");
         btnDb.setFont(POSTheme.fontSemiBold(12));
-        btnDb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnDb.putClientProperty(FlatClientProperties.STYLE,
-                "background:#FFFFFF; foreground:#291F1E; hoverBackground:#EBF3ED; borderWidth:0; arc:10; margin:8,16,8,16");
         btnDb.addActionListener(e -> {
             new DatabaseSettingsDialog(this, this::refreshDbStatus).setVisible(true);
             refreshDbStatus();
         });
-        rightBox.add(btnDb);
 
-        hero.add(titleBox, BorderLayout.CENTER);
-        hero.add(rightBox, BorderLayout.EAST);
-        return hero;
-    }
-
-    private JPanel buildCenteredBody() {
-        JPanel outer = new JPanel(new GridBagLayout());
-        outer.setBackground(POSTheme.BG_MAIN);
-        outer.setBorder(BorderFactory.createEmptyBorder(28, 36, 28, 36));
-
-        JPanel container = new JPanel(new BorderLayout(0, 22));
-        container.setOpaque(false);
-        container.setPreferredSize(new Dimension(920, 390));
-        container.setMaximumSize(new Dimension(1120, 460));
-
-        JPanel cards = new JPanel(new GridLayout(1, 3, 22, 0));
-        cards.setOpaque(false);
-
-        cards.add(createRoleCard(
-                "PELANGGAN",
-                "Self-Order Kiosk",
-                "Pemesanan mandiri pelanggan, kustomisasi minuman & pastry, pembuatan kode order, serta pelacakan status pesanan.",
-                POSTheme.PALETTE_LEAF,
-                "Buka Kiosk",
-                () -> KioskApp.launch(false)
-        ));
-
-        cards.add(createRoleCard(
-                "OPERASIONAL",
-                "Kasir POS",
-                "Kelola antrean pesanan secara real-time, input pesanan langsung di kasir, proses pembayaran, dan cetak struk.",
-                POSTheme.PALETTE_EMERALD,
-                "Buka Kasir",
-                () -> KasirApp.launch(false)
-        ));
-
-        cards.add(createRoleCard(
-                "MANAJEMEN",
-                "Admin Back-Office",
-                "Kelola katalog menu & varian ukuran, atur ketersediaan stok real-time, akun kasir, serta laporan omzet.",
-                POSTheme.PALETTE_TEAL,
-                "Buka Admin",
-                () -> AdminApp.launch(false)
-        ));
-
-        container.add(cards, BorderLayout.CENTER);
-
-        RoundedCardPanel suiteBar = new RoundedCardPanel(new BorderLayout(20, 0), 12, null);
-        suiteBar.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
-
-        JPanel barText = new JPanel();
-        barText.setOpaque(false);
-        barText.setLayout(new BoxLayout(barText, BoxLayout.Y_AXIS));
-
-        JLabel barTitle = new JLabel("Jalankan Seluruh Modul Sekaligus");
-        barTitle.setFont(POSTheme.fontBold(14));
-        barTitle.setForeground(POSTheme.TEXT_PRIMARY);
-
-        JLabel barDesc = new JLabel("Buka Kiosk, Kasir, dan Admin secara bersamaan dalam satu sesi terintegrasi.");
-        barDesc.setFont(POSTheme.fontRegular(12));
-        barDesc.setForeground(POSTheme.TEXT_SECONDARY);
-
-        barText.add(barTitle);
-        barText.add(Box.createVerticalStrut(3));
-        barText.add(barDesc);
-
-        JButton btnAll = POSTheme.createPrimaryButton("Buka Semua Modul");
-        btnAll.setPreferredSize(new Dimension(180, 40));
-        btnAll.addActionListener(e -> {
+        JButton btnOpenAll = POSTheme.createPrimaryButton("Buka Semua Modul");
+        btnOpenAll.setFont(POSTheme.fontBold(12));
+        btnOpenAll.addActionListener(e -> {
             KioskApp.launch(false);
             KasirApp.launch(false);
             AdminApp.launch(false);
         });
 
-        suiteBar.add(barText, BorderLayout.CENTER);
-        suiteBar.add(btnAll, BorderLayout.EAST);
-        container.add(suiteBar, BorderLayout.SOUTH);
+        rightActions.add(btnDb);
+        rightActions.add(btnOpenAll);
+
+        header.add(brandLeft, BorderLayout.WEST);
+        header.add(rightActions, BorderLayout.EAST);
+        return header;
+    }
+
+    private JPanel buildBody() {
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setBackground(POSTheme.BG_MAIN);
+        outer.setBorder(BorderFactory.createEmptyBorder(28, 36, 28, 36));
+
+        JPanel content = new JPanel(new BorderLayout(0, 20));
+        content.setOpaque(false);
+        content.setPreferredSize(new Dimension(900, 360));
+        content.setMaximumSize(new Dimension(1080, 420));
+
+        JPanel heading = new JPanel();
+        heading.setOpaque(false);
+        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
+
+        JLabel lblHeading = new JLabel("Pilih Modul Aplikasi");
+        lblHeading.setFont(POSTheme.fontTitle(22));
+        lblHeading.setForeground(POSTheme.TEXT_PRIMARY);
+        lblHeading.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel lblDesc = new JLabel("Buka salah satu aplikasi secara terpisah atau jalankan seluruh modul bersamaan.");
+        lblDesc.setFont(POSTheme.fontRegular(13));
+        lblDesc.setForeground(POSTheme.TEXT_SECONDARY);
+        lblDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        heading.add(lblHeading);
+        heading.add(Box.createVerticalStrut(4));
+        heading.add(lblDesc);
+        content.add(heading, BorderLayout.NORTH);
+
+        JPanel cards = new JPanel(new GridLayout(1, 3, 20, 0));
+        cards.setOpaque(false);
+
+        cards.add(createModuleCard(
+                "PELANGGAN",
+                "Self-Order Kiosk",
+                "Katalog menu, kustomisasi pesanan, pembuatan kode order, dan pelacakan status.",
+                POSTheme.PALETTE_LEAF,
+                "Buka Kiosk",
+                () -> KioskApp.launch(false)
+        ));
+
+        cards.add(createModuleCard(
+                "OPERASIONAL",
+                "Kasir POS",
+                "Antrean pesanan real-time, input transaksi kasir, pembayaran, dan cetak struk.",
+                POSTheme.PRIMARY,
+                "Buka Kasir",
+                () -> KasirApp.launch(false)
+        ));
+
+        cards.add(createModuleCard(
+                "MANAJEMEN",
+                "Admin Back-Office",
+                "Kelola menu & varian, kontrol stok real-time, akun kasir, serta laporan omzet.",
+                POSTheme.PALETTE_TEAL,
+                "Buka Admin",
+                () -> AdminApp.launch(false)
+        ));
+
+        content.add(cards, BorderLayout.CENTER);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -184,44 +192,47 @@ public class MainLauncher extends JFrame {
         gbc.weightx = 1.0;
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
-        outer.add(container, gbc);
+        outer.add(content, gbc);
         return outer;
     }
 
-    private JPanel createRoleCard(String badge, String title, String description,
-                                  Color accent, String btnLabel, Runnable onOpen) {
-        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(0, 16), 14, accent);
+    private JPanel createModuleCard(String tag, String title, String description,
+                                    Color accent, String buttonLabel, Runnable onOpen) {
+        RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(0, 18), 12, null);
         card.setBorder(BorderFactory.createEmptyBorder(24, 22, 22, 22));
 
         JPanel top = new JPanel();
         top.setOpaque(false);
         top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
 
-        JLabel lblBadge = new JLabel(badge);
-        lblBadge.setFont(POSTheme.fontBold(11));
-        lblBadge.setForeground(accent);
+        JLabel lblTag = new JLabel(tag);
+        lblTag.setFont(POSTheme.fontBold(10));
+        lblTag.setForeground(accent);
+        lblTag.setOpaque(true);
+        lblTag.setBackground(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 22));
+        lblTag.setBorder(BorderFactory.createEmptyBorder(4, 9, 4, 9));
+        lblTag.putClientProperty(FlatClientProperties.STYLE, "arc:8");
+        lblTag.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(POSTheme.fontTitle(20));
+        lblTitle.setFont(POSTheme.fontTitle(19));
         lblTitle.setForeground(POSTheme.TEXT_PRIMARY);
+        lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblDesc = new JLabel("<html><body style='width:215px; line-height:1.5;'>" + description + "</body></html>");
+        JLabel lblDesc = new JLabel("<html><body style='width:210px; line-height:1.5;'>" + description + "</body></html>");
         lblDesc.setFont(POSTheme.fontRegular(13));
         lblDesc.setForeground(POSTheme.TEXT_SECONDARY);
+        lblDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        top.add(lblBadge);
-        top.add(Box.createVerticalStrut(6));
+        top.add(lblTag);
+        top.add(Box.createVerticalStrut(14));
         top.add(lblTitle);
-        top.add(Box.createVerticalStrut(12));
+        top.add(Box.createVerticalStrut(8));
         top.add(lblDesc);
 
-        JButton btn = new JButton(btnLabel);
+        JButton btn = POSTheme.createSecondaryButton(buttonLabel);
         btn.setFont(POSTheme.fontBold(13));
-        btn.setForeground(Color.WHITE);
-        btn.setBackground(accent);
-        btn.setPreferredSize(new Dimension(0, 42));
-        btn.setFocusPainted(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setPreferredSize(new Dimension(0, 40));
         btn.addActionListener(e -> onOpen.run());
 
         card.add(top, BorderLayout.CENTER);
@@ -234,17 +245,30 @@ public class MainLauncher extends JFrame {
         footer.setBackground(Color.WHITE);
         footer.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, POSTheme.BORDER_COLOR),
-                BorderFactory.createEmptyBorder(12, 36, 12, 36)
+                BorderFactory.createEmptyBorder(11, 32, 11, 32)
         ));
 
         lblDbStatus.setFont(POSTheme.fontSemiBold(12));
-        JLabel lblBrandFoot = new JLabel(AppConfig.BRAND_NAME + " • " + AppConfig.BRAND_TAGLINE);
-        lblBrandFoot.setFont(POSTheme.fontRegular(12));
-        lblBrandFoot.setForeground(POSTheme.TEXT_SECONDARY);
+        JLabel lblFoot = new JLabel(AppConfig.BRAND_NAME + " • " + AppConfig.BRAND_TAGLINE);
+        lblFoot.setFont(POSTheme.fontRegular(12));
+        lblFoot.setForeground(POSTheme.TEXT_SECONDARY);
 
         footer.add(lblDbStatus, BorderLayout.WEST);
-        footer.add(lblBrandFoot, BorderLayout.EAST);
+        footer.add(lblFoot, BorderLayout.EAST);
         return footer;
+    }
+
+    private JLabel loadBrandMark(int size) {
+        try {
+            File f = new File(AppConfig.BRAND_ASSET_DIR + "/fore_mark.png");
+            if (!f.exists()) {
+                return null;
+            }
+            Image img = ImageIO.read(f).getScaledInstance(size, size, Image.SCALE_SMOOTH);
+            return new JLabel(new ImageIcon(img));
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void refreshDbStatus() {

@@ -21,7 +21,7 @@ public class OrderQueueCard extends JPanel {
                           Consumer<Order> onReceipt) {
         setLayout(new BorderLayout(0, 0));
         setBackground(POSTheme.CARD_BG);
-        putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+        putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
 
         Color accent = statusColor(order.getStatus());
 
@@ -164,12 +164,12 @@ public class OrderQueueCard extends JPanel {
         if (Order.STATUS_UNPAID.equals(st)) {
             JButton btnCancel = createActionBtn("Batal", "#FCEDEE", "#B92D37", "#F7D9DC");
             btnCancel.addActionListener(e -> onCancel.accept(order));
-            JButton btnPay = createActionBtn("Proses Bayar", "#135428", "#FFFFFF", "#1D6A36");
+            JButton btnPay = createActionBtn("Proses Bayar", "#135621", "#FFFFFF", "#1B6B2C");
             btnPay.addActionListener(e -> onPay.accept(order));
             pnlActions.add(btnCancel);
             pnlActions.add(btnPay);
         } else {
-            JButton btnReceipt = createActionBtn("Struk", "#F1F3EF", "#2D2424", "#E2E6DF");
+            JButton btnReceipt = createActionBtn("Struk", "#F1F3EF", "#24201F", "#E2E6DF");
             btnReceipt.addActionListener(e -> onReceipt.accept(order));
             pnlActions.add(btnReceipt);
 
@@ -181,8 +181,8 @@ public class OrderQueueCard extends JPanel {
             };
             if (nextLabel != null) {
                 boolean isReady = Order.STATUS_READY.equals(st);
-                String bgHex = isReady ? "#135428" : "#12486B";
-                String hoverHex = isReady ? "#1D6A36" : "#195D89";
+                String bgHex = isReady ? "#135621" : "#12486B";
+                String hoverHex = isReady ? "#1B6B2C" : "#195D89";
                 JButton btnNext = createActionBtn(nextLabel, bgHex, "#FFFFFF", hoverHex);
                 btnNext.addActionListener(e -> onAdvanceStatus.accept(order));
                 pnlActions.add(btnNext);

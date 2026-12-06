@@ -7,6 +7,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.RoundRectangle2D;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -14,7 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 /**
- * Panel kartu bersudut membulat (Rounded Card) & komponen KPI Stat Card.
+ * Panel kartu datar minimalis bersudut membulat (FlatLaf-aligned) & KPI Stat Card.
  */
 public class RoundedCardPanel extends JPanel {
 
@@ -22,11 +24,11 @@ public class RoundedCardPanel extends JPanel {
     private Color accentTopColor;
 
     public RoundedCardPanel() {
-        this(new BorderLayout(), 18, null);
+        this(new BorderLayout(), 12, null);
     }
 
     public RoundedCardPanel(LayoutManager layout) {
-        this(layout, 18, null);
+        this(layout, 12, null);
     }
 
     public RoundedCardPanel(LayoutManager layout, int arc, Color accentTopColor) {
@@ -49,25 +51,28 @@ public class RoundedCardPanel extends JPanel {
 
         int w = getWidth();
         int h = getHeight();
+        RoundRectangle2D.Double shape = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, arc, arc);
 
         g2.setColor(getBackground());
-        g2.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
+        g2.fill(shape);
 
         if (accentTopColor != null) {
+            Shape oldClip = g2.getClip();
+            g2.setClip(shape);
             g2.setColor(accentTopColor);
-            g2.fillRoundRect(0, 0, w - 1, 6, arc, arc);
-            g2.fillRect(0, 3, w - 1, 3);
+            g2.fillRect(0, 0, w, 4);
+            g2.setClip(oldClip);
         }
 
         g2.setColor(POSTheme.BORDER_COLOR);
-        g2.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
+        g2.draw(shape);
 
         g2.dispose();
         super.paintComponent(g);
     }
 
     /**
-     * Komponen kartu ringkasan KPI untuk Dashboard Admin.
+     * Komponen kartu ringkasan KPI minimalis untuk Dashboard Admin.
      */
     public static class KpiStatCard extends RoundedCardPanel {
         private final JLabel lblTitle;
@@ -75,24 +80,24 @@ public class RoundedCardPanel extends JPanel {
         private final JLabel lblSub;
 
         public KpiStatCard(String title, String initialValue, String subtitle, Color accentColor) {
-            super(new BorderLayout(), 16, accentColor);
-            setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
+            super(new BorderLayout(), 12, accentColor);
+            setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 20));
 
             JPanel content = new JPanel();
             content.setOpaque(false);
             content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
             lblTitle = new JLabel(title);
-            lblTitle.setFont(POSTheme.fontBold(12));
+            lblTitle.setFont(POSTheme.fontBold(11));
             lblTitle.setForeground(POSTheme.TEXT_SECONDARY);
 
             lblValue = new JLabel(initialValue);
-            lblValue.setFont(POSTheme.fontBold(21));
+            lblValue.setFont(POSTheme.fontTitle(22));
             lblValue.setForeground(POSTheme.TEXT_PRIMARY);
 
             lblSub = new JLabel(subtitle);
             lblSub.setFont(POSTheme.fontRegular(11));
-            lblSub.setForeground(accentColor.darker());
+            lblSub.setForeground(accentColor);
 
             content.add(lblTitle);
             content.add(Box.createVerticalStrut(6));

@@ -92,7 +92,7 @@ public class POSPanel extends JPanel {
 
         txtSearch = new JTextField();
         txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Cari menu...");
-        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E0E4DD");
+        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E4E7E2");
         txtSearch.setPreferredSize(new Dimension(210, 38));
         txtSearch.setMinimumSize(new Dimension(140, 38));
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
@@ -255,7 +255,7 @@ public class POSPanel extends JPanel {
         btnPay.setFont(POSTheme.fontBold(14));
         btnPay.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnPay.setEnabled(false);
-        btnPay.putClientProperty(FlatClientProperties.STYLE, "background:#E0E4DD; foreground:#8C918C; borderWidth:0; arc:12");
+        btnPay.putClientProperty(FlatClientProperties.STYLE, "background:#E4E7E2; foreground:#8C918C; borderWidth:0; arc:12");
         btnPay.addActionListener(e -> processPayment());
 
         pnlCheckout.add(pnlSummary, BorderLayout.NORTH);
@@ -286,10 +286,10 @@ public class POSPanel extends JPanel {
             boolean active = Objects.equals(catId, selectedCategoryId);
             if (active) {
                 btn.putClientProperty(FlatClientProperties.STYLE,
-                        "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; arc:16; borderWidth:0; margin:6,14,6,14");
+                        "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; arc:16; borderWidth:0; margin:6,14,6,14");
             } else {
                 btn.putClientProperty(FlatClientProperties.STYLE,
-                        "background:#FFFFFF; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; pressedBackground:#DCEADF; arc:16; borderWidth:1; borderColor:#E0E4DD; margin:6,14,6,14");
+                        "background:#FFFFFF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; pressedBackground:#DCEADF; arc:16; borderWidth:1; borderColor:#E4E7E2; margin:6,14,6,14");
             }
         }
     }
@@ -379,10 +379,10 @@ public class POSPanel extends JPanel {
         btnPay.setEnabled(hasItems);
         if (hasItems) {
             btnPay.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:12");
+                    "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:12");
         } else {
             btnPay.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#E0E4DD; foreground:#8C918C; borderWidth:0; arc:12");
+                    "background:#E4E7E2; foreground:#8C918C; borderWidth:0; arc:12");
         }
     }
 

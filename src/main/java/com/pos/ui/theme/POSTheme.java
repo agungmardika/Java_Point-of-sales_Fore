@@ -1,5 +1,6 @@
 package com.pos.ui.theme;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -13,12 +14,11 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -29,81 +29,99 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.text.JTextComponent;
 
 /**
- * Konfigurasi terpusat Tema FlatLaf 3.6.1 mengikuti Palet Warna Resmi Cafe Fore:
- *   1. Olive Forest    : #30561D (48, 86, 29)
- *   2. Leaf Green      : #2F7020 (47, 112, 32)
- *   3. Deep Emerald    : #135621 (19, 86, 33)
- *   4. Dark Espresso   : #291F1E (41, 31, 30)
- *   5. Deep Ocean Teal : #0D455C (13, 69, 92)
+ * Design System & Tema FlatLaf terpadu untuk seluruh aplikasi Fore Coffee POS
+ * (MainLauncher, App Kiosk, App Kasir, dan App Admin).
  *
- * Dilengkapi zebra striping tabel, pill status badge Java2D, dan efek hover tombol responsif.
+ * Prinsip visual: Minimalis, bersih, terang, konsisten menggunakan FlatLightLaf,
+ * sudut membulat seragam (arc = 10), tipografi Segoe UI, dan palet warna brand Fore Coffee.
  */
 public final class POSTheme {
 
-    // 5 Warna Resmi Palet Standar Kelompok
+    // 5 Warna Resmi Palet Brand Fore Coffee
     public static final Color PALETTE_OLIVE = new Color(0x30, 0x56, 0x1D);    // #30561D
     public static final Color PALETTE_LEAF = new Color(0x2F, 0x70, 0x20);     // #2F7020
     public static final Color PALETTE_EMERALD = new Color(0x13, 0x56, 0x21);  // #135621
-    public static final Color PALETTE_ESPRESSO = new Color(0x29, 0x1F, 0x1E); // #291F1E
+    public static final Color PALETTE_ESPRESSO = new Color(0x24, 0x20, 0x1F); // #24201F
     public static final Color PALETTE_TEAL = new Color(0x0D, 0x45, 0x5C);     // #0D455C
 
-    // Mapping Semantik UI Back-Office
-    public static final Color BG_APP = new Color(243, 246, 243);
+    // Surface & Canvas Minimalis (Seragam di 4 Aplikasi)
+    public static final Color BG_MAIN = new Color(0xF7, 0xF8, 0xF6);          // #F7F8F6
+    public static final Color BG_APP = BG_MAIN;
     public static final Color BG_CARD = Color.WHITE;
-    public static final Color ROW_ALT = new Color(247, 250, 247);
-    public static final Color ROW_SELECT = new Color(224, 241, 222);
+    public static final Color CARD_BG = Color.WHITE;
+    public static final Color ROW_ALT = new Color(0xFA, 0xFB, 0xFA);          // #FAFBFA
+    public static final Color ROW_SELECT = new Color(0xE8, 0xF3, 0xEA);       // #E8F3EA
 
-    public static final Color SIDEBAR_BG = PALETTE_ESPRESSO;
-    public static final Color SIDEBAR_HOVER = new Color(62, 49, 47);
+    // Sidebar Terang Minimalis (Seragam antara Kasir & Admin)
+    public static final Color SIDEBAR_BG = Color.WHITE;
+    public static final Color SIDEBAR_HOVER = new Color(0xEA, 0xF3, 0xEC);    // #EAF3EC
     public static final Color SIDEBAR_ACTIVE = PALETTE_EMERALD;
 
+    // Semantic Accent Tokens
     public static final Color PRIMARY = PALETTE_EMERALD;
     public static final Color PRIMARY_DARK = PALETTE_OLIVE;
-    public static final Color PRIMARY_SOFT = new Color(233, 243, 231);
+    public static final Color PRIMARY_SOFT = new Color(0xEA, 0xF3, 0xEC);     // #EAF3EC
 
     public static final Color SUCCESS = PALETTE_LEAF;
-    public static final Color SUCCESS_SOFT = new Color(220, 245, 217);
+    public static final Color SUCCESS_SOFT = new Color(0xE5, 0xF5, 0xE3);     // #E5F5E3
 
     public static final Color INFO = PALETTE_TEAL;
-    public static final Color INFO_SOFT = new Color(219, 237, 245);
+    public static final Color INFO_SOFT = new Color(0xE6, 0xF0, 0xF4);        // #E6F0F4
 
-    public static final Color DANGER = new Color(185, 28, 28);
-    public static final Color DANGER_SOFT = new Color(254, 226, 226);
+    public static final Color DANGER = new Color(0xC8, 0x28, 0x32);           // #C82832
+    public static final Color DANGER_SOFT = new Color(0xFD, 0xF0, 0xF0);      // #FDF0F0
 
-    public static final Color WARNING = new Color(180, 83, 9);
-    public static final Color WARNING_SOFT = new Color(254, 243, 199);
+    public static final Color WARNING = new Color(0xB8, 0x6B, 0x11);          // #B86B11
+    public static final Color WARNING_SOFT = new Color(0xFE, 0xF6, 0xE6);     // #FEF6E6
 
+    // Typography & Hairline Borders
     public static final Color TEXT_PRIMARY = PALETTE_ESPRESSO;
-    public static final Color TEXT_SECONDARY = new Color(92, 99, 94);
-    public static final Color BORDER_COLOR = new Color(216, 224, 217);
+    public static final Color TEXT_TITLE = PALETTE_ESPRESSO;
+    public static final Color TEXT_SECONDARY = new Color(0x6B, 0x72, 0x6D);   // #6B726D
+    public static final Color TEXT_MUTED = TEXT_SECONDARY;
+    public static final Color BORDER_COLOR = new Color(0xE4, 0xE7, 0xE2);     // #E4E7E2
+    public static final Color BORDER = BORDER_COLOR;
 
-    // Alias Semantik Terpadu untuk Modul POS Kasir & Kiosk (tanpa duplikasi kelas Tema)
+    // Alias Semantik Terpadu untuk Modul POS Kasir & Kiosk
     public static final Color GREEN_OLIVE = PALETTE_OLIVE;
     public static final Color GREEN_BOTANICAL = PALETTE_LEAF;
     public static final Color GREEN_PRIMARY = PALETTE_EMERALD;
     public static final Color ESPRESSO_DARK = PALETTE_ESPRESSO;
     public static final Color SLATE_TEAL = PALETTE_TEAL;
 
-    public static final Color GREEN_SOFT = new Color(235, 243, 237);
-    public static final Color TEAL_SOFT = new Color(232, 241, 247);
-    public static final Color OLIVE_SOFT = new Color(238, 242, 233);
-    public static final Color AMBER_WARM = new Color(184, 115, 20);
-    public static final Color AMBER_SOFT = new Color(253, 244, 230);
+    public static final Color GREEN_SOFT = PRIMARY_SOFT;
+    public static final Color TEAL_SOFT = INFO_SOFT;
+    public static final Color OLIVE_SOFT = new Color(0xEE, 0xF2, 0xE9);
+    public static final Color AMBER_WARM = WARNING;
+    public static final Color AMBER_SOFT = WARNING_SOFT;
 
-    public static final Color BG_MAIN = new Color(246, 247, 244);
-    public static final Color CARD_BG = Color.WHITE;
-    public static final Color TEXT_TITLE = PALETTE_ESPRESSO;
-    public static final Color TEXT_MUTED = new Color(110, 115, 110);
-    public static final Color BORDER = new Color(224, 228, 221);
+    // FlatLaf Style Tokens
+    public static final String STYLE_BTN_PRIMARY =
+            "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; "
+            + "disabledBackground:#E4E7E2; disabledText:#949B96; borderWidth:0; arc:10; margin:8,16,8,16";
+    public static final String STYLE_BTN_SUCCESS =
+            "background:#2F7020; foreground:#FFFFFF; hoverBackground:#255B19; pressedBackground:#1D4814; "
+            + "borderWidth:0; arc:10; margin:8,16,8,16";
+    public static final String STYLE_BTN_TEAL =
+            "background:#0D455C; foreground:#FFFFFF; hoverBackground:#125975; pressedBackground:#093345; "
+            + "borderWidth:0; arc:10; margin:8,16,8,16";
+    public static final String STYLE_BTN_SECONDARY =
+            "background:#FFFFFF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; "
+            + "pressedBackground:#DCECE0; borderWidth:1; borderColor:#E4E7E2; arc:10; margin:8,16,8,16";
+    public static final String STYLE_BTN_DANGER =
+            "background:#FDF0F0; foreground:#C82832; hoverBackground:#F9DCDC; pressedBackground:#F4C7C9; "
+            + "borderWidth:0; arc:10; margin:8,14,8,14";
+    public static final String STYLE_INPUT =
+            "arc:10; margin:7,12,7,12; background:#FAFBF9; borderColor:#DCE0D9; focusedBorderColor:#135621";
 
     private POSTheme() {
     }
 
     public static void setup() {
         try {
-            // FlatLaf Modern Light Theme — Sudut membulat (arc = 10), tipografi bersih & padding lega
             UIManager.put("defaultFont", fontRegular(13));
             UIManager.put("Button.arc", 10);
             UIManager.put("Component.arc", 10);
@@ -111,33 +129,33 @@ public final class POSTheme {
             UIManager.put("CheckBox.arc", 6);
             UIManager.put("ProgressBar.arc", 10);
 
-            // Padding lega untuk input, tombol, dan sel tabel
-            UIManager.put("TextComponent.margin", new Insets(6, 10, 6, 10));
-            UIManager.put("Button.margin", new Insets(6, 14, 6, 14));
+            UIManager.put("TextComponent.margin", new Insets(7, 11, 7, 11));
+            UIManager.put("Button.margin", new Insets(7, 15, 7, 15));
             UIManager.put("Table.cellMargins", new Insets(6, 10, 6, 10));
-            UIManager.put("Table.rowHeight", 40);
+            UIManager.put("Table.rowHeight", 42);
             UIManager.put("Table.showHorizontalLines", true);
             UIManager.put("Table.showVerticalLines", false);
-            UIManager.put("Table.gridColor", new Color(232, 238, 233));
+            UIManager.put("Table.gridColor", new Color(0xEB, 0xEE, 0xEA));
             UIManager.put("Table.intercellSpacing", new Dimension(0, 1));
             UIManager.put("Table.selectionBackground", ROW_SELECT);
             UIManager.put("Table.selectionForeground", TEXT_PRIMARY);
 
-            // Focus ring & aksen warna brand Fore Coffee
             UIManager.put("Component.focusWidth", 1);
             UIManager.put("Component.innerFocusWidth", 0);
             UIManager.put("Component.accentColor", PRIMARY);
             UIManager.put("Component.focusColor", PRIMARY);
             UIManager.put("Panel.background", BG_MAIN);
 
-            // Scrollbar ramping & TabbedPane bersih
             UIManager.put("ScrollBar.trackArc", 999);
             UIManager.put("ScrollBar.thumbArc", 999);
-            UIManager.put("ScrollBar.width", 9);
+            UIManager.put("ScrollBar.width", 8);
             UIManager.put("ScrollBar.showButtons", false);
-            UIManager.put("ScrollBar.thumb", new Color(196, 204, 198));
+            UIManager.put("ScrollBar.thumb", new Color(0xCA, 0xD0, 0xCB));
+            UIManager.put("ScrollBar.hoverThumbColor", new Color(0x9A, 0xA6, 0x9C));
+
             UIManager.put("TabbedPane.underlineColor", PRIMARY);
             UIManager.put("TabbedPane.tabHeight", 38);
+            UIManager.put("TabbedPane.selectedBackground", Color.WHITE);
             UIManager.put("TitlePane.unifiedBackground", true);
 
             FlatLightLaf.setup();
@@ -166,87 +184,90 @@ public final class POSTheme {
     }
 
     public static JButton createPrimaryButton(String text) {
-        return createStyledButton(text, PRIMARY, PALETTE_OLIVE, Color.WHITE, fontBold(13));
+        return createFlatButton(text, fontBold(13), STYLE_BTN_PRIMARY);
     }
 
     public static JButton createSuccessButton(String text) {
-        return createStyledButton(text, PALETTE_LEAF, PALETTE_EMERALD, Color.WHITE, fontBold(13));
+        return createFlatButton(text, fontBold(13), STYLE_BTN_SUCCESS);
     }
 
     public static JButton createTealButton(String text) {
-        return createStyledButton(text, PALETTE_TEAL, new Color(8, 52, 70), Color.WHITE, fontBold(13));
+        return createFlatButton(text, fontBold(13), STYLE_BTN_TEAL);
     }
 
     public static JButton createDangerButton(String text) {
-        return createStyledButton(text, DANGER_SOFT, new Color(252, 202, 202), DANGER, fontBold(12));
+        return createFlatButton(text, fontBold(12), STYLE_BTN_DANGER);
     }
 
     public static JButton createSecondaryButton(String text) {
-        return createStyledButton(text, Color.WHITE, new Color(238, 244, 238), TEXT_PRIMARY, fontSemiBold(13));
+        return createFlatButton(text, fontSemiBold(13), STYLE_BTN_SECONDARY);
     }
 
-    private static JButton createStyledButton(String text, Color normalBg, Color hoverBg, Color fg, Font font) {
+    public static void styleNavButton(AbstractButton button, boolean active, int align, String margin) {
+        button.setHorizontalAlignment(align);
+        button.setFont(active ? fontBold(13) : fontSemiBold(13));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (active) {
+            button.putClientProperty(FlatClientProperties.STYLE,
+                    "borderWidth:0; background:#135621; foreground:#FFFFFF; "
+                    + "hoverBackground:#1B6B2C; pressedBackground:#0F451A; arc:10; margin:" + margin);
+        } else {
+            button.putClientProperty(FlatClientProperties.STYLE,
+                    "borderWidth:0; background:#FFFFFF; foreground:#24201F; "
+                    + "hoverBackground:#EAF3EC; hoverForeground:#135621; pressedBackground:#DCECE0; "
+                    + "arc:10; margin:" + margin);
+        }
+    }
+
+    private static JButton createFlatButton(String text, Font font, String flatStyle) {
         JButton btn = new JButton(text);
         btn.setFont(font);
-        btn.setBackground(normalBg);
-        btn.setForeground(fg);
         btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setMargin(new Insets(8, 15, 8, 15));
-        btn.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                if (btn.isEnabled()) {
-                    btn.setBackground(hoverBg);
-                }
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                btn.setBackground(normalBg);
-            }
-        });
+        btn.putClientProperty(FlatClientProperties.STYLE, flatStyle);
         return btn;
     }
 
     public static void styleTextField(JTextField field, String placeholder) {
+        styleInput(field, placeholder);
+        field.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+    }
+
+    public static void styleInput(JTextComponent field, String placeholder) {
         field.setFont(fontRegular(13));
-        field.putClientProperty("JTextField.placeholderText", placeholder);
-        field.putClientProperty("JTextField.showClearButton", true);
-        field.setPreferredSize(new Dimension(field.getPreferredSize().width, 36));
+        field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
+        field.putClientProperty(FlatClientProperties.STYLE, STYLE_INPUT);
+        field.setPreferredSize(new Dimension(field.getPreferredSize().width, 38));
     }
 
     public static void styleSearchField(JTextField field, String placeholder) {
         styleTextField(field, placeholder);
-        field.setToolTipText("Ketik langsung untuk memfilter data secara real-time");
-        field.setBackground(new Color(250, 252, 250));
+        field.setToolTipText("Ketik untuk memfilter data secara langsung");
     }
 
     public static void styleTable(JTable table, int rowHeight) {
-        table.setRowHeight(rowHeight);
+        table.setRowHeight(Math.max(40, rowHeight));
         table.setFont(fontRegular(13));
-        table.setGridColor(new Color(232, 238, 233));
+        table.setGridColor(new Color(0xEB, 0xEE, 0xEA));
         table.setFillsViewportHeight(true);
         table.setSelectionBackground(ROW_SELECT);
         table.setSelectionForeground(TEXT_PRIMARY);
         table.setIntercellSpacing(new Dimension(0, 1));
+        table.setShowVerticalLines(false);
+        table.setShowHorizontalLines(true);
 
-        // Zebra striping renderer default untuk seluruh kolom teks/angka
         table.setDefaultRenderer(Object.class, createZebraRenderer(SwingConstants.LEFT));
         table.setDefaultRenderer(Integer.class, createZebraRenderer(SwingConstants.CENTER));
 
         JTableHeader header = table.getTableHeader();
         header.setFont(fontBold(12));
-        header.setBackground(new Color(241, 246, 241));
-        header.setForeground(PALETTE_ESPRESSO);
+        header.setBackground(new Color(0xF7, 0xF8, 0xF6));
+        header.setForeground(TEXT_SECONDARY);
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 40));
         header.setReorderingAllowed(false);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR));
     }
 
-    /**
-     * Renderer tabel modern dengan warna baris berselang-seling (zebra striping) & padding lega.
-     */
     public static DefaultTableCellRenderer createZebraRenderer(int horizontalAlignment) {
         return new DefaultTableCellRenderer() {
             @Override
@@ -256,7 +277,7 @@ public final class POSTheme {
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
                 lbl.setHorizontalAlignment(horizontalAlignment);
-                lbl.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                lbl.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
                 if (!isSelected) {
                     lbl.setBackground(row % 2 == 0 ? Color.WHITE : ROW_ALT);
                     lbl.setForeground(TEXT_PRIMARY);
@@ -269,9 +290,6 @@ public final class POSTheme {
         };
     }
 
-    /**
-     * Renderer Status Badge berbentuk pil membulat (Java2D) untuk status stok, akun, dan order.
-     */
     public static DefaultTableCellRenderer createStatusBadgeRenderer() {
         return new DefaultTableCellRenderer() {
             private Color pillBg = PRIMARY_SOFT;
@@ -300,7 +318,7 @@ public final class POSTheme {
                     pillBg = DANGER_SOFT;
                     pillFg = DANGER;
                 } else {
-                    pillBg = new Color(235, 240, 236);
+                    pillBg = new Color(0xEE, 0xF1, 0xEE);
                     pillFg = TEXT_SECONDARY;
                 }
 
@@ -354,7 +372,7 @@ public final class POSTheme {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-        g2.fill(new RoundRectangle2D.Double(0, 0, width, height, 14, 14));
+        g2.fill(new RoundRectangle2D.Double(0, 0, width, height, 10, 10));
         g2.setComposite(AlphaComposite.SrcIn);
 
         if (src != null) {
@@ -362,8 +380,8 @@ public final class POSTheme {
             g2.drawImage(scaled, 0, 0, null);
         } else {
             g2.setComposite(AlphaComposite.SrcOver);
-            g2.setColor(new Color(224, 232, 226));
-            g2.fill(new RoundRectangle2D.Double(0, 0, width, height, 14, 14));
+            g2.setColor(new Color(0xEB, 0xEE, 0xEA));
+            g2.fill(new RoundRectangle2D.Double(0, 0, width, height, 10, 10));
             g2.setColor(TEXT_SECONDARY);
             g2.setFont(fontBold(10));
             String noImg = "NO IMG";

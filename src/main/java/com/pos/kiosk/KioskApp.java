@@ -72,23 +72,23 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 public class KioskApp extends JFrame {
 
-    private static final Color BG_CANVAS = new Color(246, 245, 240); // Warm Oat Linen #F6F5F0
-    private static final Color BG_SURFACE = Color.WHITE; // Pure Surface #FFFFFF
-    private static final Color BG_DISABLED = new Color(238, 236, 230); // Muted Linen #EEECE6
-    private static final Color FORE_GREEN = new Color(19, 86, 33); // Deep Botanical Green #135621
-    private static final Color FORE_GREEN_HOVER = new Color(47, 112, 32); // Vibrant Leaf Green #2F7020
-    private static final Color FORE_GREEN_DARK = new Color(48, 86, 29); // Moss Olive Green #30561D
-    private static final Color FORE_SAGE = new Color(233, 241, 232); // Soft Botanical Tint #E9F1E8
-    private static final Color FORE_SAGE_BORDER = new Color(189, 212, 187); // Botanical Border #BDD4BB
-    private static final Color ACCENT_TEAL = new Color(13, 69, 92); // Deep Ocean Teal #0D455C
-    private static final Color ACCENT_TEAL_BG = new Color(225, 238, 243); // Soft Teal Tint #E1EEF3
-    private static final Color TEXT_PRIMARY = new Color(41, 31, 30); // Dark Espresso #291F1E
-    private static final Color TEXT_SECONDARY = new Color(108, 100, 96); // Muted Espresso Stone #6C6460
-    private static final Color BORDER_HAIRLINE = new Color(224, 221, 214); // Warm Hairline #E0DDD6
-    private static final Color AMBER_BG = new Color(254, 243, 199); // UNPAID / Low Stock BG
-    private static final Color AMBER_FG = new Color(161, 74, 10); // Warm Roast Amber
-    private static final Color CRIMSON_BG = new Color(253, 232, 232); // Sold Out / Cancelled BG
-    private static final Color CRIMSON_FG = new Color(165, 36, 36); // Muted Crimson
+    private static final Color BG_CANVAS = POSTheme.BG_MAIN;
+    private static final Color BG_SURFACE = POSTheme.BG_CARD;
+    private static final Color BG_DISABLED = new Color(238, 240, 237);
+    private static final Color FORE_GREEN = POSTheme.PRIMARY;
+    private static final Color FORE_GREEN_HOVER = new Color(0x1B, 0x6B, 0x2C);
+    private static final Color FORE_GREEN_DARK = POSTheme.PALETTE_OLIVE;
+    private static final Color FORE_SAGE = POSTheme.PRIMARY_SOFT;
+    private static final Color FORE_SAGE_BORDER = new Color(189, 212, 193);
+    private static final Color ACCENT_TEAL = POSTheme.PALETTE_TEAL;
+    private static final Color ACCENT_TEAL_BG = POSTheme.INFO_SOFT;
+    private static final Color TEXT_PRIMARY = POSTheme.TEXT_PRIMARY;
+    private static final Color TEXT_SECONDARY = POSTheme.TEXT_SECONDARY;
+    private static final Color BORDER_HAIRLINE = POSTheme.BORDER_COLOR;
+    private static final Color AMBER_BG = POSTheme.WARNING_SOFT;
+    private static final Color AMBER_FG = POSTheme.WARNING;
+    private static final Color CRIMSON_BG = POSTheme.DANGER_SOFT;
+    private static final Color CRIMSON_FG = POSTheme.DANGER;
 
     private static final String FONT_FAMILY = "Segoe UI";
     private static final String CARD_MENU = "MENU";
@@ -175,7 +175,7 @@ public class KioskApp extends JFrame {
         header.setBackground(BG_SURFACE);
         header.setPreferredSize(new Dimension(0, 72));
         header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(4, 0, 0, 0, FORE_GREEN),
+                BorderFactory.createMatteBorder(3, 0, 0, 0, FORE_GREEN),
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_HAIRLINE),
                         BorderFactory.createEmptyBorder(11, 24, 11, 24))));
@@ -2470,10 +2470,10 @@ public class KioskApp extends JFrame {
             }
 
             g2.setColor(bg);
-            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
             if (border != null) {
                 g2.setColor(border);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
             }
 
             FontMetrics fm = g2.getFontMetrics();
@@ -2798,16 +2798,8 @@ public class KioskApp extends JFrame {
         Color trackBg = scroll.getViewport() != null ? scroll.getViewport().getBackground() : BG_CANVAS;
         scroll.setBackground(trackBg);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-
-        JScrollBar vBar = scroll.getVerticalScrollBar();
-        vBar.setUI(new ModernScrollBarUI());
-        vBar.setBackground(trackBg);
-        vBar.setUnitIncrement(16);
-
-        JScrollBar hBar = scroll.getHorizontalScrollBar();
-        hBar.setUI(new ModernScrollBarUI());
-        hBar.setBackground(trackBg);
-        hBar.setUnitIncrement(16);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getHorizontalScrollBar().setUnitIncrement(16);
     }
 
     private static class ModernScrollBarUI extends BasicScrollBarUI {

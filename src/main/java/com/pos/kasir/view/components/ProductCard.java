@@ -23,7 +23,7 @@ public class ProductCard extends JPanel {
         setMinimumSize(new Dimension(186, 238));
         setBackground(POSTheme.CARD_BG);
         setLayout(new BorderLayout());
-        putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+        putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
 
         // Visual Cup / Pastry Header
         JPanel pnlVisual = new JPanel(new BorderLayout()) {
@@ -111,12 +111,12 @@ public class ProductCard extends JPanel {
 
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    putClientProperty(FlatClientProperties.STYLE, "arc:16; border:2,2,2,2,#135428");
+                    putClientProperty(FlatClientProperties.STYLE, "arc:16; border:2,2,2,2,#135621");
                 }
 
                 @Override
                 public void mouseExited(MouseEvent e) {
-                    putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+                    putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
                 }
             });
         }

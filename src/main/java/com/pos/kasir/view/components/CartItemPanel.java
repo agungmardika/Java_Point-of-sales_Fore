@@ -105,7 +105,7 @@ public class CartItemPanel extends JPanel {
         b.setFont(POSTheme.fontBold(13));
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         b.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F1F3EF; foreground:#2D2424; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:8; margin:0,0,0,0");
+                "background:#F1F3EF; foreground:#24201F; hoverBackground:#E2E6DF; pressedBackground:#D5DBD1; borderWidth:0; arc:8; margin:0,0,0,0");
         return b;
     }
 

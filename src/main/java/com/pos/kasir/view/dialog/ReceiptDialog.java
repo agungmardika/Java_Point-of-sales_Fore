@@ -49,13 +49,13 @@ public class ReceiptDialog extends JDialog {
         JButton btnClose = new JButton("Tutup");
         btnClose.setFont(POSTheme.fontBold(13));
         btnClose.putClientProperty(FlatClientProperties.STYLE,
-                "background:#F1F3EF; foreground:#2D2424; borderWidth:0; arc:10; margin:8,16,8,16");
+                "background:#F1F3EF; foreground:#24201F; borderWidth:0; arc:10; margin:8,16,8,16");
         btnClose.addActionListener(e -> dispose());
 
         JButton btnPrint = new JButton("Cetak Struk");
         btnPrint.setFont(POSTheme.fontBold(13));
         btnPrint.putClientProperty(FlatClientProperties.STYLE,
-                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:10; margin:8,16,8,16");
+                "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:10; margin:8,16,8,16");
         btnPrint.addActionListener(e -> ReceiptService.printTextArea(this, txtReceipt));
 
         pnlBtns.add(btnClose);

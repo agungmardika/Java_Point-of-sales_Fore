@@ -40,14 +40,20 @@ public class DatabaseSettingsDialog extends JDialog {
         getContentPane().setBackground(Color.WHITE);
 
         JPanel header = new JPanel(new BorderLayout(0, 4));
-        header.setBackground(POSTheme.SIDEBAR_BG);
-        header.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        header.setBackground(Color.WHITE);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(3, 0, 0, 0, POSTheme.PRIMARY),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, POSTheme.BORDER_COLOR),
+                        BorderFactory.createEmptyBorder(16, 20, 14, 20)
+                )
+        ));
         JLabel title = new JLabel("Pengaturan Koneksi Database");
-        title.setFont(POSTheme.fontBold(15));
-        title.setForeground(Color.WHITE);
+        title.setFont(POSTheme.fontBold(16));
+        title.setForeground(POSTheme.TEXT_PRIMARY);
         JLabel sub = new JLabel("Hubungkan ke server MySQL bersama atau gunakan penyimpanan lokal");
         sub.setFont(POSTheme.fontRegular(12));
-        sub.setForeground(new Color(203, 213, 225));
+        sub.setForeground(POSTheme.TEXT_SECONDARY);
         header.add(title, BorderLayout.NORTH);
         header.add(sub, BorderLayout.SOUTH);
 

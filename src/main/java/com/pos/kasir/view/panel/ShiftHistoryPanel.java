@@ -97,7 +97,7 @@ public class ShiftHistoryPanel extends JPanel {
 
         txtSearch = new JTextField();
         txtSearch.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Cari kode / pelanggan...");
-        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E0E4DD");
+        txtSearch.putClientProperty(FlatClientProperties.STYLE, "arc:12; margin:6,12,6,12; borderWidth:1; borderColor:#E4E7E2");
         txtSearch.setPreferredSize(new Dimension(200, 34));
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { onSearch(); }
@@ -144,7 +144,7 @@ public class ShiftHistoryPanel extends JPanel {
         // === CENTER: FULL-WIDTH MODERN TRANSACTION TABLE CARD ===
         JPanel pnlTableCard = new JPanel(new BorderLayout());
         pnlTableCard.setBackground(Color.WHITE);
-        pnlTableCard.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+        pnlTableCard.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
 
         JPanel pnlTableInner = new JPanel(new BorderLayout(0, 10));
         pnlTableInner.setOpaque(false);
@@ -161,7 +161,7 @@ public class ShiftHistoryPanel extends JPanel {
         btnPrintSelected.setFont(POSTheme.fontBold(12));
         btnPrintSelected.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnPrintSelected.putClientProperty(FlatClientProperties.STYLE,
-                "background:#135428; foreground:#FFFFFF; hoverBackground:#1D6A36; pressedBackground:#0E401E; borderWidth:0; arc:10; margin:7,14,7,14");
+                "background:#135621; foreground:#FFFFFF; hoverBackground:#1B6B2C; pressedBackground:#0F451A; borderWidth:0; arc:10; margin:7,14,7,14");
         btnPrintSelected.addActionListener(e -> openSelectedReceipt());
 
         pnlTableHeader.add(lblTableTitle, BorderLayout.WEST);
@@ -242,7 +242,7 @@ public class ShiftHistoryPanel extends JPanel {
     private JPanel buildStandardKpiCard(String title, JLabel valLbl, JLabel badgeLbl, Color accent, Color badgeBg) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
-        card.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E0E4DD");
+        card.putClientProperty(FlatClientProperties.STYLE, "arc:16; border:1,1,1,1,#E4E7E2");
 
         JPanel inner = new JPanel(new BorderLayout(0, 6));
         inner.setOpaque(false);
@@ -345,10 +345,10 @@ public class ShiftHistoryPanel extends JPanel {
     private void styleFilter(JButton b, boolean active) {
         if (active) {
             b.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#2D2424; foreground:#FFFFFF; hoverBackground:#3E3333; borderWidth:0; arc:12; margin:6,12,6,12");
+                    "background:#24201F; foreground:#FFFFFF; hoverBackground:#3E3333; borderWidth:0; arc:12; margin:6,12,6,12");
         } else {
             b.putClientProperty(FlatClientProperties.STYLE,
-                    "background:#FFFFFF; foreground:#2D2424; hoverBackground:#EBF3ED; hoverForeground:#135428; borderWidth:1; borderColor:#E0E4DD; arc:12; margin:6,12,6,12");
+                    "background:#FFFFFF; foreground:#24201F; hoverBackground:#EAF3EC; hoverForeground:#135621; borderWidth:1; borderColor:#E4E7E2; arc:12; margin:6,12,6,12");
         }
     }
 
